@@ -1,13 +1,16 @@
 # Aurora.Legacy
 
-Read-only reference code: the previous generation of Aurora (the "-1" version), preserved from
-`Code.Reference/` of the Aurora repository at commit `0197a79` (2026-11).
+Read-only snapshot of Aurora as it was at the architecture reset: the Aurora repository tag
+`aurora-pre-architecture-reset-2026-11-15` (commit `b69f551`, 2026-11-15). This is the "-1" generation.
 
+- Every project of that baseline is here and builds: `dotnet build Aurora.Legacy.slnx -p:Platform=x64`
+  (Audio, Audio.App, Audio.Bench, Rig, Dmx, Show, UI and their tests).
+- `Specs/` holds the specifications as they stood at that tag (formerly `Specs.Reference/`).
+  `Specs/Screenshots/` and `Specs/Fixtures/*.pdf` are deliberately NOT in Git. They may exist on a machine
+  as a local reference; they are not required to build.
+- Rig and Dmx are the pre-reset versions, not the current ones in `Aurora`.
 - Do not edit. Copy code out into `Aurora` when promoting it; never move it.
-- Not built in its own right. `Aurora.Audio.Bench.Historical` in `Aurora` compiles the
-  `Aurora.Audio` sources from here by file link (currently still via `Aurora/Code.Reference`).
-- Full pre-reset history lives in the `Aurora` repository tags
-  (e.g. `aurora-pre-architecture-reset-2026-11-15`).
-- The generation before this one is `Aurora.OldLegacy`.
+- `Aurora.Audio.Bench.Historical` in the `Aurora` repository compiles `Aurora.Audio` from here by file link.
+- The generation before this one is `Aurora.OldLegacy` (code from Feb to May 2026).
 
 Expected layout: clone `Aurora`, `Aurora.Legacy` and `Aurora.OldLegacy` side by side.

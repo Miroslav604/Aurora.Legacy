@@ -1,0 +1,9 @@
+global using Xunit;
+global using FluentAssertions;
+global using Aurora.Dmx;
+global using Aurora.Dmx.Model;
+global using Aurora.Dmx.Transport;
+global using Aurora.Dmx.Mapping;
+global using Aurora.Dmx.Services;
+global using Aurora.Rig;
+global using Aurora.Dmx.Tests.Helpers;

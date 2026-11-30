@@ -1,0 +1,21 @@
+<Solution>
+  <Configurations>
+    <Platform Name="x86" />
+    <Platform Name="x64" />
+  </Configurations>
+  <Project Path="Aurora.Audio\Aurora.Audio.csproj" />
+  <Project Path="Aurora.Audio.Tests\Aurora.Audio.Tests.csproj" />
+  <Project Path="Aurora.Audio.App\Aurora.Audio.App.csproj" />
+  <Project Path="Aurora.Audio.Bench\Aurora.Audio.Bench.csproj" />
+  <Project Path="Aurora.Rig\Aurora.Rig.csproj" />
+  <Project Path="Aurora.Rig.Tests\Aurora.Rig.Tests.csproj" />
+  <Project Path="Aurora.Dmx\Aurora.Dmx.csproj" />
+  <Project Path="Aurora.Dmx.Tests\Aurora.Dmx.Tests.csproj" />
+  <Project Path="Aurora.Show\Aurora.Show.csproj" />
+  <Project Path="Aurora.Show.Tests\Aurora.Show.Tests.csproj" />
+  <Project Path="Aurora.UI\Aurora.UI.csproj">
+    <Platform Solution="*|x64" Project="x64" />
+    <Platform Solution="*|x86" Project="x86" />
+    <Deploy />
+  </Project>
+</Solution>
