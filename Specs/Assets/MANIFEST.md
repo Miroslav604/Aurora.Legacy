@@ -1,0 +1,211 @@
+# Local asset manifest
+
+Git-ignored files that live in this directory only on the machine that holds them (screenshots and fixture manuals). Recorded at the specs reset on base commit `ba308b7`. Each line: SHA-256, size in bytes, path relative to `Specs.Reference/`. Verify a copy with `sha256sum -c` after rewriting the paths.
+
+```
+cfeb675b26a0ed183dcd9287ef8d5f75d3799193ae28769f7241b68f6e075d61  1348173  Fixtures/Antari-Z-350-Manual.pdf
+623536df046c1f849dec24919b7a62519f9feee076e5a3d5ee3a65ab04aee6c8  5156825  Fixtures/Betopper-LW2418.pdf
+cfd4628f83ab039647df8af99909ec49afaecd6f74604080f414cd350e6bb9f8  73700  Screenshots/Archive/Afterglow.png
+0031556237c5d0e457557daac91803d761db7f51e9bb1288ddfb7ce7445c2ba0  975044  Screenshots/Archive/ChatGPT - Suggestion 1.png
+ca97777f83cb400e3aa0b872ac7dd165969f1ba9cf91c1eedb46cabc2413fca1  1182676  Screenshots/Archive/ChatGPT - Suggestion 2.png
+0a198490b93b087c060d8afa8080816e2a70dfc2f75b2ba3bbf1404822aec642  1502049  Screenshots/Archive/ChatGPT Image Jun 6, 2026, 02_36_35 PM.png
+48929cc9704012ce7a2536ff309b5ef4e7ce1ffea353e5bd32702ee6907368cd  1666539  Screenshots/Archive/ChatGPT Image Jun 6, 2026, 02_46_20 PM.png
+5e77fc70c7596117c922ca72bd16ca7bf935df0323d3cb510fa4733f460d170c  1711624  Screenshots/Archive/ChatGPT Image Jun 6, 2026, 02_54_17 PM.png
+5e0e515b202cf4459ca10ded6d5e48f458a18d709300b7ca485d036990996523  1745556  Screenshots/Archive/ChatGPT Image Jun 6, 2026, 03_08_08 PM.png
+7c4d1d72b42bf8e984e157282be6f74babc1490e45fa8aa8044530667aca9b3e  1632584  Screenshots/Archive/ChatGPT Image Jun 6, 2026, 03_21_32 PM.png
+80ef52c8018b8187913b999f0e9a6b3244328d4d5a5d9c65c2bbf15f9ca0eb48  1799473  Screenshots/Archive/ChatGPT Image Jun 6, 2026, 07_21_59 PM.png
+33a9b31e854361adf6cbd4bb5bda40092bcd65f38806a675619a916e196d4672  1736954  Screenshots/Archive/ChatGPT Image Jun 6, 2026, 07_29_42 PM.png
+0469c36e77a785fba7cf0b5b804827a1aae3dd62afac4118f4cf556bc873665d  1156547  Screenshots/Archive/ChatGPT Image Jun 6, 2026, 07_46_30 PM.png
+43aef062c190bdaa6fc5ff52ae67727be949013608b7f0aad9d3ca00f578b2f0  1366435  Screenshots/Archive/ChatGPT Image Jun 6, 2026, 07_51_18 PM.png
+79d6f4e5e3d0a39580d9f3f4e9cb2847cd314ea5c5dc19b474dca299b6f2a095  1385439  Screenshots/Archive/ChatGPT Image Jun 6, 2026, 08_08_18 PM.png
+bb13f073ca65cf3ad691a324f8376d610bd3f0c693ee53cd50982ffdd5ae75e7  1491735  Screenshots/Archive/ChatGPT Image Jun 6, 2026, 08_08_34 PM.png
+07ad25a1ad4d96c30545addc8250157a841ea3cffa91afd986fdc459dc69b366  1272815  Screenshots/Archive/ChatGPT Image Jun 6, 2026, 08_12_54 PM.png
+842b3b503fc65a99cc73101ea330fd71ba762c441bd3b4f0625d57fba674acdd  1232502  Screenshots/Archive/ChatGPT Image Jun 6, 2026, 08_17_19 PM.png
+51011c06bdc0732a99a863699357601a2838a4d25b79d2c761b79e575fcddc0a  1295212  Screenshots/Archive/ChatGPT Image Jun 6, 2026, 08_21_31 PM.png
+4bf4a79607dda3de12fd78a33ada19ee6f98c24c294efbca432d8651d45548cc  1511826  Screenshots/Archive/ChatGPT Image Jun 6, 2026, 08_27_44 PM.png
+54208f6794c87f08a525ea481e8893de19cd5dde8f1803f6704878c69fdd2b18  1295057  Screenshots/Archive/ChatGPT Image Jun 6, 2026, 08_38_52 PM.png
+1e340257b4fd4b4b16e414d101f685702edb9e94059f18d57e68c18b044a07c2  1730116  Screenshots/Archive/ChatGPT Image Jun 6, 2026, 08_48_18 PM.png
+e28a4448682bfc478e7542a791b959ab3e83bae57cacf1440cc568fc397cb18d  1595175  Screenshots/Archive/ChatGPT Image Jun 6, 2026, 08_54_16 PM.png
+b038dd94b6616a7a4fc1066a8282c4653dd81d6054a60b8788a46609dd4df0ea  1273986  Screenshots/Archive/ChatGPT Image Jun 6, 2026, 11_30_17 PM.png
+18636f23e5e65c060a7bba27593c81a2e436cc3b8e4bc7a3dc64237bf163820a  1667386  Screenshots/Archive/ChatGPT Image Jun 6, 2026, 12_24_37 PM.png
+0424c2ba7e7665b27641c333246c20bae6659a5bbb796697727e39a2c5424c7f  1765867  Screenshots/Archive/ChatGPT Image Jun 7, 2026, 03_19_56 PM.png
+e98f530976e0d965563b69a8ae32f9a69c320eb2ead25f3d93d1fac6d34fa628  1032316  Screenshots/Archive/ChatGPT Image Jun 7, 2026, 07_58_33 PM.png
+1210a434508faed2be43586dd8b5cbb923149648a66428429597c91d6c93e1e6  958558  Screenshots/Archive/ChatGPT Image Jun 7, 2026, 07_58_50 PM.png
+755792513094b14fe0fd4786faed1f482a24cee72545352b6defa89910b7943c  1489596  Screenshots/Archive/ChatGPT Image Jun 8, 2026, 09_29_29 PM.png
+a709af61e5766aca1a3fd8c455c3fba0679657cc102a8c5885bb31c703148082  1189046  Screenshots/Archive/ChatGPT Image Jun 8, 2026, 09_40_09 PM.png
+00dd1765c33d0c5e84534ff9d56f25d5ae5167d0a885af989780d5c489e681f3  1493213  Screenshots/Archive/ChatGPT Image May 26, 2026, 05_33_46 PM.png
+edb17e82ad51d88de6c0f655a0ce7895f5ce6137d2d0c1791b94e9ff0239c661  1475065  Screenshots/Archive/ChatGPT Image May 26, 2026, 09_20_07 PM.png
+a7377ac85d28a8313f443a15224d45e91d3a5fc6f9a7d2991ab06c78f89452a6  1634298  Screenshots/Archive/ChatGPT Image May 27, 2026, 01_07_05 PM.png
+313df0564eb5cc86ab37d379c44bd4d6fa83becd9b9c15d6c585673ed13b5ced  1805978  Screenshots/Archive/ChatGPT Image May 27, 2026, 01_29_01 PM.png
+783e1cfe2ae13229a5b6aa6358555e2a1c6074df252dbd5ee7ba0ae65cab89ee  1254989  Screenshots/Archive/ChatGPT Image May 27, 2026, 01_42_07 PM.png
+5066914a7af4ee35278a66a8ebfd3da47866c70cbc2ae8475e25d069637de234  1460239  Screenshots/Archive/ChatGPT Image May 27, 2026, 04_48_14 PM.png
+641d9a46ce511adaa47d6eff1f70c6129f8e45faa069dc691a568b8abf291a53  1387128  Screenshots/Archive/ChatGPT Image May 28, 2026, 05_17_22 PM.png
+b3b1bd9824a5d9e38032abe4bc02349d89b75fca0ae2ac2beddf68266a7729c9  1583440  Screenshots/Archive/ChatGPT Image May 28, 2026, 11_57_12 PM.png
+0169c019623a6d4c4bb1a1ca051b72a0302140e565539d2a40f4a7562c17d794  16709  Screenshots/Archive/Code_Generated_Image.png
+cf898ae92ce8966862a3aefd2519a4131c6a4bcd7c128a6f741ae442dbae980f  6229753  Screenshots/Archive/Gemini_Generated_Image_1g5fg31g5fg31g5f.png
+7823493c0bcf308267c090239794c03117268eb23bf91499b4cf5dd29803da16  5743096  Screenshots/Archive/Gemini_Generated_Image_5dqu285dqu285dqu.png
+4a586e496a24a3949180831c073fe00bb71a05147608d09d45631df55e49856a  5920926  Screenshots/Archive/Gemini_Generated_Image_gwnrr0gwnrr0gwnr.png
+261a8aed6c03766202cb844825240a656cf6802091bca07cf97f93374eb4b33a  5540778  Screenshots/Archive/Gemini_Generated_Image_thpd0ithpd0ithpd.png
+50b8eb32a8eb35bad7113c9b83eb213d24c40651d1b0a5093486c38c3927ffa6  5595410  Screenshots/Archive/Gemini_Generated_Image_tqc5pdtqc5pdtqc5.png
+10f3af075f204671be5eed0e01570b0687f6f4d6c8389acd02e0b271e49b00cf  80080  Screenshots/Archive/Moonlight.png
+36509280a552ea98e0b782e4ae9d72e284d9a3f226011705501fbb8265d6abae  156998  Screenshots/Archive/New folder/Afterglow.png
+468320a98ddf561f9d777a15334b4fdf117b61f874cc18aef9d8dc4a53dc6e07  147129  Screenshots/Archive/New folder/Moonlight.png
+7cb6e60e6d1aa17560b12ba025011207f52c1369915111a2790ee7ad311192d4  182170  Screenshots/Archive/New folder/Starbound.png
+28a56a1d848182e7d1003946d0290c7a5e1af59ad45b1cb238a17a900d1b17ac  133421  Screenshots/Archive/New folder/Sunset.png
+b9d465f2ca9ac519d857ce2f4b76a34f4718c11f708e9092e53d54d8b3599a2a  50508  Screenshots/Archive/Screenshot 2026-05-26 144610.png
+f879bc1e07cd5d625c130999f104ee7f1b846a498c9aaf53ef1bd79584632dc8  55066  Screenshots/Archive/Screenshot 2026-05-26 173250.png
+574b28b08311ebf5e86bdec932baa053e96b6b976bad59a48043e10396407d7e  57543  Screenshots/Archive/Screenshot 2026-05-26 175014.png
+f9edad790e87198f89bfde4f2ae47eb96ff0b4de6d2a783cc302db1959a1aa38  57377  Screenshots/Archive/Screenshot 2026-05-26 233640.png
+4d72023d6eecf203bc671eb8179db1d8bc94069b30118fa38c97c498658483b3  57654  Screenshots/Archive/Screenshot 2026-05-27 000711.png
+7af6f7555da3f180a0286072cf17e18c65e8bff03d9ac029a616aeebaac26e58  1124496  Screenshots/Archive/Screenshot 2026-05-27 141942.png
+fcd294dded4bd605e8896f7c4c2f3442b773313021df45c75c85ce28b9ce659c  1321403  Screenshots/Archive/Screenshot 2026-05-30 141908.png
+1efa9e129deab04b1f7b85ee58c5ddc8828cf5fd1f7939fc59944769eae0b1b2  1332216  Screenshots/Archive/Screenshot 2026-05-30 145911.png
+a816fc55c2091170b3985a149c882278010761cb3d2337c28bbe6c03e371b3b8  1272131  Screenshots/Archive/Screenshot 2026-05-30 150030.png
+03a4c74da34d866191c12ba6075c75846c26964076f9728a84fb07978fe59a35  1225578  Screenshots/Archive/Screenshot 2026-05-30 154959.png
+0bcde8632cd29be552d189005353779af13b96e98bf07ad08809313b986d5ff2  1235839  Screenshots/Archive/Screenshot 2026-05-30 181841.png
+b09a0e50078e042b25949f42d79cb338a9af926c2991ad961770bbabdda98805  1223962  Screenshots/Archive/Screenshot 2026-05-30 192732.png
+fee129085778e73b1ed4af6db39ff36069a0bd204c9c24997b152eb30ffe1373  1313606  Screenshots/Archive/Screenshot 2026-05-31 122730.png
+1e890dec6eb8d8e84bb69480a1d16f3cb9fea182ffeec1ed65366d7c09bb23e2  1329162  Screenshots/Archive/Screenshot 2026-05-31 130640.png
+1590cbb83350f15eb537680c0396e9bec4b1a3d06b029cc37225a9af7395b641  1334501  Screenshots/Archive/Screenshot 2026-05-31 131235.png
+423ebe0d5eb4eaf7ffaa30b0c25f44289c6ec4a71632c8200717197e6acafdb6  1275941  Screenshots/Archive/Screenshot 2026-05-31 173157.png
+abd9cbbe34bfccade7933a98fff2e1d8e26afbd97a2b539353de0923e688de97  111045  Screenshots/Archive/Screenshot 2026-05-31 195321.png
+448ab788e08224e0d8596203756f6890f798a4f2d6f5b7b3b06bdf53b13bd29f  132788  Screenshots/Archive/Screenshot 2026-05-31 201039.png
+0f8d5c230b9a9c594e50b8909ea1c60985d597bc92543047c2f98472bdbbf318  113786  Screenshots/Archive/Screenshot 2026-05-31 201938.png
+a7cf396a8d2017bac2ca4a7d87a5d0becb6ecfbbf96616529ebe2881e0e342c7  167343  Screenshots/Archive/Screenshot 2026-05-31 202410.png
+502aa649c350fe35c0ae7d02bf79d2ae7f046fa14603357c88184c69915139c0  1298002  Screenshots/Archive/Screenshot 2026-06-04 181106.png
+312d07e71bddf239946e04a07d53dd28db2505f606395fc98d1239f3141cbfa3  1296077  Screenshots/Archive/Screenshot 2026-06-04 182825.png
+a4172d0fa7b6f90fa5a31df5c8a617350ade0eeae76efd097600ba480bf6709b  237295  Screenshots/Archive/Screenshot 2026-06-04 183109.png
+aaf105d0da324ceaaa2f670b77af4fa4a0865ac1afc5100b5df627c41482d4d7  1286102  Screenshots/Archive/Screenshot 2026-06-04 183239.png
+e4dfc3d03e0b9625ea03ebece07b6329626eaaa52220d0f55a8e4098a5dabe88  1308708  Screenshots/Archive/Screenshot 2026-06-04 183447.png
+8550791bff12a32eb9c8e8aea73fd6abe1301becda1a467c8ee2fe072a9db77c  1312351  Screenshots/Archive/Screenshot 2026-06-04 183546.png
+390beeec20d44e91801896dda5c93876525c9c0d2d3d33571182c99829633ea9  1288539  Screenshots/Archive/Screenshot 2026-06-04 183644.png
+dec60b4d7dc66a61e337216fb4f0ca386f389d1e99075b16cbd744b0a8b57321  1296912  Screenshots/Archive/Screenshot 2026-06-04 183831.png
+cc1a074c57e7bdef76cc38e6d662b08114d5d3d99795a9d581313b87c74eeae6  1291569  Screenshots/Archive/Screenshot 2026-06-04 183931.png
+431a27af5228745a0a5551b32a535d7fa0a3aa5bd0fc03d71adb68276ffb4cef  235275  Screenshots/Archive/Screenshot 2026-06-04 200018.png
+6cbf12d69b3428e83f97772ed17989f08f288e593b5f90a095edc0fefb6443b0  245970  Screenshots/Archive/Screenshot 2026-06-04 232019.png
+a933099b42290897c520643c578c36db28bdf7db9a06086c48d750c845d9c709  214958  Screenshots/Archive/Screenshot 2026-06-04 232304.png
+03d3aa245cd8d0b6448a0e821cb4438c91b152799afa80ad1e22fd38e58dd52e  281807  Screenshots/Archive/Screenshot 2026-06-04 233019.png
+c13485395ede08d592c4e4bafc51032064e9e1379d8e9ce87df497410560dbc2  266559  Screenshots/Archive/Screenshot 2026-06-04 233353.png
+367fb33f8a903ac6fa850a08f96192df67d7e195da6211493c8c8a82407eab77  294360  Screenshots/Archive/Screenshot 2026-06-05 192650.png
+75dfd8a210096cf01de3d4ce036c7427c36e5cd84e2eeb6fbb0bc3169846c4b6  307696  Screenshots/Archive/Screenshot 2026-06-05 193227.png
+2b7ecedcd6f369936e33dbccfcd06a611d16078cdce1013322c78acb9379b895  309434  Screenshots/Archive/Screenshot 2026-06-05 234505.png
+8101cc440e298d2312f355cc55ebeab7cae692c08a77c8ac3f49e46669b87733  273993  Screenshots/Archive/Screenshot 2026-06-06 094841.png
+0fe6870d8a0f03b3bbb6ad5b2b7184f6bb82020d2b024b10c5b3bac8ea986285  309448  Screenshots/Archive/Screenshot 2026-06-06 100049.png
+3cd3ea9d4c25ba38148c76d07854eaa6dd487e786f849fb9a442f2a81c83cd14  322249  Screenshots/Archive/Screenshot 2026-06-06 100543.png
+018fb4f211c539366a36be5a895c6551d313a44be6ef7bd0e2f15eb6bbaec64f  245230  Screenshots/Archive/Screenshot 2026-06-07 125912.png
+a0de40c978f9ed483209fc8b90b72f42c5055d012ee6e55f23ad34ba102ad17c  1335342  Screenshots/Archive/Screenshot 2026-06-07 195530.png
+e1eaff28d6e36c48f5e7a9ecb39dc60bca846b8c05f89d31458d7bab72f7a91c  887655  Screenshots/Archive/Screenshot 2026-06-07 200638.png
+a83723dbac6e3e22fd2e7f7fadd3f9d1f2436c9e297a8ac45b26470cc68e7155  1342451  Screenshots/Archive/Screenshot 2026-06-08 124943.png
+006ced14e228b0ac388c9523883fbc91dcbd9d1399328028c9e97eeb7bb8a1ec  908203  Screenshots/Archive/Screenshot 2026-06-08 125554.png
+d41f0370342e35c42c9011e4bbd7fa2ca1f0f3cea93e1193a2e1900342105ccb  1531000  Screenshots/Archive/Screenshot 2026-06-08 202213.png
+18768d5bb3cd67bc27699db5aa933b1961c98ea893f2f727c912d11be7ad0582  1360142  Screenshots/Archive/Screenshot 2026-06-08 212035.png
+539208c6afb89c662cba97105c9de3141725ed222144a6c2aa2248c20ae379c8  97392  Screenshots/Archive/Starbound.png
+132f3967833bdc38598c58827210d2e43ec810be424980818b7f3a7b1a716763  83071  Screenshots/Archive/Sunset.png
+7cab8cca318185546c43eeffa57d673647a3bf353b54a7ab3673119012ccc30a  1795109  Screenshots/Archive/Visual Design 01.png
+14116d8676d9c0c78e88dbe83fcb548af7206ff4c4afcec96d7732a277ea19c7  524585  Screenshots/Aurora Icon/Aurora Icon.psd
+38b26d0a4de50439ae02fd8ff0600241a782b0a2d3d4e0b2091d04db5277b07d  372526  Screenshots/Aurora Icon/Aurora.ico
+bd7e3df0b601c25d9e4cc41dfe491e4bc9e4925f632f561bfc8f5677a19ea1b9  70369  Screenshots/Aurora Icon/AuroraIcon_1024.png
+1c045ccdb235ada1f44ecbb1f77b3f08ff4b8ca1c685aa1a9b07eeae97c79716  10853  Screenshots/Aurora Icon/AuroraIcon_128.png
+475f8bdc2106fcba796ee293e7390a47ceb90d26993495670592daebe87801b5  6458  Screenshots/Aurora Icon/AuroraIcon_64.png
+ca9706f3b737242bff906899ea713cfcb7ea8748a748dac6f3612ed12a4d4d4f  12622  Screenshots/Aurora Icon/Square150x150Logo.png
+5dd5b50cb29fbc4c928be1028b1d8cf281be4331ce97557ff9fa84e606fbcb8c  26299  Screenshots/Aurora Icon/Square310x310Logo.png
+c27b145779ce39246d48ae4f6ed4409b15be0b04ba349f88fd957288d612f665  5033  Screenshots/Aurora Icon/Square44x44Logo.png
+a42e8abd55a72531b9fb3374076f2eef27a8a36f44ac9e380b68dbf05f4ed2c7  3311  Screenshots/Aurora Icon/Square44x44Logo.targetsize-16.png
+c5fa24c2315e646746bfb48d1274b5f11fa40828533bfb906604d8a6030fff19  3847  Screenshots/Aurora Icon/Square44x44Logo.targetsize-24.png
+a291d3ddd698b20623c4277f4b825263da1050ad0d05986453aac0659052db12  21225  Screenshots/Aurora Icon/Square44x44Logo.targetsize-256.png
+c640a40834811cb819ef3cdb7ac533776081e930af385867e788706034e9d224  4333  Screenshots/Aurora Icon/Square44x44Logo.targetsize-32.png
+b7c505acfb542cf3e32eec4bf93e894d98454119c6e76f926bc622eeaeee2504  5369  Screenshots/Aurora Icon/Square44x44Logo.targetsize-48.png
+d60b963bb92d506a61a68ea2763cf1b9afa3e522611d65e3b773ae0c0a3245aa  7083  Screenshots/Aurora Icon/Square71x71Logo.png
+8c127c051a96da0c547ec28ef25bed18cb76262e06685e9d8c911b7b05c70335  5481  Screenshots/Aurora Icon/StoreLogo.png
+635519e1aab8a0ca100743f160a4f2b22c55b2f0957b0a9d65e3750a6aa9c432  13410  Screenshots/Aurora Icon/Wide310x150Logo.png
+48017941381098d69efef9c6fd130dd0e5baad160dda5240aac2525ce584c8f3  1740231  Screenshots/ChatGPT Image Jun 13, 2026, 02_50_28 PM.png
+267e5fb0b2891845a25c4a19601cfc788e8e8830b6a7480ed243c0541513165e  1474455  Screenshots/ChatGPT Image Jun 13, 2026, 03_44_58 PM.png
+f1d03301a248feae7d9f35b3807cc498d018efa66e036545e78499513adaca12  1723797  Screenshots/ChatGPT Image Jun 13, 2026, 03_49_10 PM.png
+8f878931207a4fc015ee32d2b1f34e6d66280aae9a0dc3979d8e0c9dc3b93d9f  2155864  Screenshots/ChatGPT Image Jun 13, 2026, 03_52_56 PM.png
+71391f767a8db7229c1c03604f4f457653f988c11cfefab590ff2f50576cbd81  1537657  Screenshots/ChatGPT Image Jun 13, 2026, 03_56_05 PM.png
+e1b39d15d94fa77997a7712b4e12372b7393648edd8bb9261fb197bcdaa871d6  1839695  Screenshots/ChatGPT Image Jun 13, 2026, 03_56_55 PM.png
+4556b6845130795f613165775e57a370512245dc2615ea6619280d7e78b910d3  1643702  Screenshots/ChatGPT Image Jun 13, 2026, 04_00_10 PM.png
+821cc61a9e2dceec4aad76655482a56c05dd421385391e3ebc0d090c4aa56806  769549  Screenshots/M1-live-1600x900.png
+2550eb516c0fbb0a7023c6ee2eb2ae535049fbe0960c3deb20a4195a663d277a  1396476  Screenshots/M1-live-curtain-character.png
+842c925da44a22ba5ed1c8aa44ab18f01fc408e8db97773939ee0fc8c44c1158  1431732  Screenshots/M1-live-normal-catalogue.png
+2bd844ab9acb5d813508e8def727be65cce5fbe0845c0a27cd59562246198985  1383940  Screenshots/M1-studio-after-reset.png
+d6b06460661782585b6f61581232bc610684eb9fef09f380531227d3c04b8595  1371054  Screenshots/M1-studio-color-override.png
+43a49331f8b4a19959907d193b6bcdf7a729c808e7fce59c1ad4230cd9aa14ad  1314883  Screenshots/M1-studio-motion-wall-character.png
+db83bfc2acd06867779b9d8720eedbe96c01f4ae6f892cbf1f728c8455e28a2e  1379905  Screenshots/M1-studio-normal-color.png
+3176ca212388a9618c715f1d0df6b39ca7be9dc498617f4dbcd21b350abea916  748760  Screenshots/M1-studio-stage-1600x900.png
+194c6cf5799686378b6818ef35961d37c8eade10f619092c0213788d18c7b923  1360843  Screenshots/M1-studio-stage-blend-wall.png
+0c6ece1cf0ec76e7a908044825fd55c7d08129ac0869f85c82ada1eb61b31688  1342744  Screenshots/M1-studio-stage-curtain.png
+8e42639e4f64d058acd21345e036f10a867fe45ed44588a7e4b79269d59a9f1b  1355086  Screenshots/M1.5-after-reset-motion.png
+16b1b9bd909b564e8dcbd63fbe262a1bb3484b136cb5e678b9d85b8df4a7619b  1331711  Screenshots/M1.5-pixel-bar-ownership-notice.png
+7ae5bf212693aec902371f6cb75376a474462f05851f1bc6145990e4e0414bd1  1345549  Screenshots/M1.5-spatial-path-custom-reverse.png
+cdce36c8c303462fdb0833967ebab1f1ccc01e46b791870a120762a0a66cbfdd  1353367  Screenshots/M1.5-spatial-path-editor-disabled.png
+a953651b00b2f8fe2f21f6c31f2c3f89e9844a59a44c04673aa5de69c78e653d  1367410  Screenshots/M1.5-spatial-path-editor-live.png
+343164e7992e636a47b07c1c152bc3e273256da3feeffc864e668b8a3786ff85  1370019  Screenshots/M2-call-and-response.png
+1b15122497226ca6f53f453c30317275fe41e5bec780a1a6e18f2f841d7d2e24  964593  Screenshots/M2-converge-strip-vs-preview-sequence.png
+60245b00f42c00de0287e901dae7ca4e39dfa91fcafb8e4fd4e379cbc39b7940  1367159  Screenshots/M2-converge.png
+0694c22677e47ab9fb80e07231cf83befdf2a8d686bfbe2b12656d8e904ddc8c  1376384  Screenshots/M2-spatial-path-editor-wave.png
+7b6fdd15259e3e431b26b6a3131b492081e3e1bda69fcb1a4ca15b803f551862  1380356  Screenshots/M2-spider-start-on.png
+f60f78a674b958cf837b89f44af60a3e39a4e1b71dcf54edd28ee5eeba7f0ed4  278460  Screenshots/M2-strip-vs-bar-sequence-reverse.png
+01952d635465c61fdce7ef80cb29ff9d49c9221309411965db45e931cc68d2e9  1368398  Screenshots/M3-live-pool-vibe.png
+bd5b8b5069e9036058be3160c798407736deb6b2c1839502a7ebd5b56f0e8673  729216  Screenshots/M3-studio-1600x900.png
+145c82402669078537e1b05473c3603169a4dd53225cad1b62194a72da6d5518  1383388  Screenshots/M3-studio-before-experimental.png
+defcd52e89935014a0baa4b4e4f9d55fbe8e6d2afb3947487440358a7d856c40  1348006  Screenshots/M3-studio-color-blend.png
+60f82f7774b92a7018a8fea8a19f519bb9b252dac9b34d91beb4eff32cac7c51  1342167  Screenshots/M3-studio-override-frozen.png
+c4ebbc73458b2e9d76bfcf5149b4996a56522acdbcc5aeafcedac7aded2e38a8  1338042  Screenshots/M3-studio-stage-pending-next-look.png
+e439664321a210c43e4786ba7508cf1ec427ef0966743a11680997324f60af46  1377196  Screenshots/M4-live-curtain-flow.png
+8d7367093eaa2a7fa13ed29897f1d09703f483a8c86d81a398fdb14dccb50029  736989  Screenshots/M4-studio-1600x900.png
+be3b2447aa1326fa3e08920a84caf4e24190a6f11f25f15ec262e2cc5b9c6409  1348246  Screenshots/M4-studio-after-resume.png
+dff64f1a5472e0b1fc4e8060c98bf9939c268566f7a006fef4e2274ce5524f87  1385457  Screenshots/M4-studio-catalogue-no-character-picker.png
+3612904be4d7b8ed0be3ad95bacbf84cdffa3f4002c3a0d71f66ea43b0308be3  1339814  Screenshots/M4-studio-curtain-flow.png
+04a6dc96d442d8aab790b3dd9d339ee1b10077d4f19241ce31afeb8a92b30134  1339001  Screenshots/M4-studio-frozen-by-color.png
+ecb8c91b2ef80188ff0c654ab9ab58a811128cab625f74446218512495100360  1337464  Screenshots/M4-studio-held.png
+e7dc88281b01cffb7b5eefd1759c182fb33a1c20abfaa2cd15f243e10e66d4e0  1347884  Screenshots/M4-studio-motion-change.png
+bf6eae9dcbb28bd89b0fd36d16b4ebe2514ba7c9729348383b2959e2519c107d  1335743  Screenshots/M4-studio-motion-fading-out.png
+a9055a30166c443bd51b0994ce849799f5ed9d549f7fdd1d7e881dba6506556f  1341215  Screenshots/M4-studio-motion-tuned.png
+d643f4f2645c8241bb81776616e0d2bdd5844c45033f73147b220a317e3545f4  1377339  Screenshots/M4-studio-wall-pools-settling.png
+cc20c6d8ada1ecdd318a10e3062680f4fa492474677108caf6eb68b2283f264e  708747  Screenshots/M5a-baseline.png
+7031386a68749910568d8e77c69ef86148f63bf97cc03decd22439b0cbd2aa19  708668  Screenshots/M5a-held.png
+2fe3b5ab45101cc5f4b9c5f6add1b162817853886239d53d3a570d574c49371d  710682  Screenshots/M5a-lift-arriving.png
+a2683eac477597c8edd6d747e4280a2e92f8b46111529020725ddd53e1b0627f  711517  Screenshots/M5a-lift-holding.png
+4bef7b829fef6643ec398ced6dc1d8575693c47c610814c76b1ba9d81788ad69  737147  Screenshots/M5b-back-to-catalogue.png
+fbd23badc6c8405f0a8284a1b1088b1260a87eec97379a2405d9c380894379c4  726862  Screenshots/M5b-baseline-chase.png
+c9315507903b17a89090ca4fdb0ab408a8d7c1085ea2d7ff5dada04e13b25cc5  791918  Screenshots/M5b-cancelled-by-next-look.png
+a0f423e42d660b6a5d885fa11ae32db1989b68eba425fe79884ae0a1bbc09704  712127  Screenshots/M5b-dark-hold.png
+f5798d10792bdef2b43eebc352ef3dc486292f333c207000d9694502a6f59d7b  717826  Screenshots/M5b-held.png
+a1a53ad3f00587b86e1ec26124e0e113193ed6c9679ef0c8f0b74b844f1e64f9  789116  Screenshots/M5b-spiders.png
+a1a53ad3f00587b86e1ec26124e0e113193ed6c9679ef0c8f0b74b844f1e64f9  789116  Screenshots/M5b-wall-accent.png
+90822e0b191277fbca85da46b94260fe1fa82c5b0f3674d2f7c454a21f2efa9f  1338919  Screenshots/M6-applied-exported.png
+6f6d7e3c62c6dac8467d2688d22b154dc683176559a25648cfe9dda64a877c85  744663  Screenshots/M6-designer-1600.png
+6e5010d7652a6310565b1070339ae74aea8fbd09944688938b126e0b17f480ec  1347101  Screenshots/M6-designer-passages-a.png
+18868cc0fdd85faedd0c7dc86d5f8ad9cfe861860cbb658410d8792827f326df  1355170  Screenshots/M6-designer-passages-b.png
+25a1a03c2b374d6c2f1ff92e88f230344a3b4d95ea72158c5c25157ee0a93eee  1398209  Screenshots/M6-exported.png
+e4cee92b97a94784cc7e94ea801f72bac9712b4936151275302592caa870719d  1385217  Screenshots/M6-live-automation.png
+9c8cc46db9d1cb947e76f36a6ba7a7e706059904467371c936d70df890bdccf7  1438776  Screenshots/M6-studio-before-edit-running.png
+028f1457445a3f8e6ed15161cdff4f0c0b64826bcbfc8038b0e590ce41b7e8c3  1359624  Screenshots/M6-studio-edit-running.png
+e9b8d95544a9f34abad7209cfa838331f3d3ee9697c3158a2fb704a639cf0054  1442276  Screenshots/M6-vibes-2432.png
+c2fa956bfe6d48bcdf27bb81d2342727d9b3cf4baaa7539218476501aa9429e7  1403477  Screenshots/Moonlight-8-vibes-live.png
+a38817de400039728b20a19890d39afe064f9978152ceb21575211a42a46fa27  1377329  Screenshots/S4b/01-studio-no-character.png
+ba96a16bc4faec4d4d0d5b9b7492f13d64b49f840a34e116e6ddf4abb55d8b2d  1369266  Screenshots/S4b/02-character-selected-auto.png
+340403243a39e1c81164eb04031b8f0bf52d3ecdb98264811543e1a0333e2ecd  1334843  Screenshots/S4b/03-motion-tab-still-auto.png
+b9493e965ae3eb3aba46990ada20e9b8edfd0d3e9ba83066a811c3c50fc6928a  1337083  Screenshots/S4b/04-held.png
+459420c20656fe8d616c8335cb5bf83f8866af2d1a9118f3447b7befb49aa041  1337786  Screenshots/S4b/05-next-while-held-fading.png
+0e08851be5ae414854c7bace3ca6e41b33e3c87db58af0509aa5a236faeb1bd5  1378050  Screenshots/S4b/06-suspended-by-color-tuning.png
+b0110bbcd61e985e47e1180ab933d4f3dae79584f800070703d446a9ac3ef5c3  1376545  Screenshots/S4b/07-resumed-from-home-rest.png
+4e2b99bb19e3eb7694070e1100fa35843feeabe5355d4f631ddd362532de35ef  1424031  Screenshots/S4b/08-live-catalog-untouched.png
+517131a1529981e9b056a4e5b027dbed520109f0adf4cb27431ec4a2f428f78e  1375778  Screenshots/S4b/09-normal-size-auto.png
+f30337d54a3cb9b3801527bf1351981dad546bfb89224e927def21ffe424f125  1299544  Screenshots/S4b/10-95pct-size-auto.png
+465783b0f7f9928efa38fa597f1933a87f59a49e2ace8eecc25bfd6ae0c3a9e4  1263994  Screenshots/S4b/11-95pct-motion-tab.png
+72c00eec5075ea9e183bf5eb7abb1c157449b9ae73bc1baa7d07c2e9ce3e8417  1377078  Screenshots/S4b/S5a-01-vibe-alone.png
+c4f67319998d7a6bd4702a491f7fcab48071f3075fbd43f1b28c8f3f87995637  1379236  Screenshots/S4b/S5a-02-handover.png
+90c32709c2a507f50557c8b5316c2b001acc994919db577e1faf32d7b9b928b7  1347455  Screenshots/S4b/S5a-03-walls-only.png
+c9621e3c35bb061fb472ed8809a6d96fd60cb5b6d8011761e7385aa1ab3c1e3a  1380368  Screenshots/S4b/S5b-01-handover.png
+e40c772ccbc68fa52f89823412ce533a378fa804796f20ad385d30af1512386a  1352453  Screenshots/S4b/S5b-02-curtain-home.png
+9a7ed1671c7cd6584558bf94e6e34cfb09d73b74ceabf89f5b1b5ef2b0e05dd7  1354286  Screenshots/Screenshot 2026-06-13 141055.png
+c96d553ccad8b18ac7ad074a933849dab07778351b89bc99ef42f0beaad93e48  1391655  Screenshots/Screenshot 2026-06-13 141337.png
+773f03cf4e99bcaea9e8c6140112cb2f1a56839bf1473c4e3c59a9e14c5cbe8e  1381981  Screenshots/Screenshot 2026-06-13 141359.png
+5eac1f2f3900ab252ac863a19ec13e6c35605c121f0cd82273339bb4f180ab36  1327741  Screenshots/Screenshot 2026-06-13 141423.png
+2f8559f1ab17d98bcbe5529c0f8a9f36407b9e4b547551dea1c3b86e22fd4653  1349003  Screenshots/Screenshot 2026-06-13 165627.png
+662baa07afe82d78c28a3c7e00d43584744a4f8f1a5884ba58a9c13f71ec7405  1432604  Screenshots/Sunset-12-slot-grid-live.png
+1545dbe2be1d1b9a92ef08026856fbf920223cd5975818c1b305a11e5954c803  1441125  Screenshots/Sunset-12-slot-grid-vibes-page.png
+3cb859e24bb3b1214abde1716a804f046e29983f293ba1595c1293806cb68c35  1437631  Screenshots/Sunset-select-from-new-position.png
+```
