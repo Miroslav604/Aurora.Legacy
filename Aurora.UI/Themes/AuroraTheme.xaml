@@ -1,0 +1,668 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:common="using:Aurora.UI.Controls.Common"
+    xmlns:nav="using:Aurora.UI.Controls.Navigation">
+
+    <ResourceDictionary.MergedDictionaries>
+        <XamlControlsResources xmlns="using:Microsoft.UI.Xaml.Controls" />
+    </ResourceDictionary.MergedDictionaries>
+
+    <!--  =========================================================  -->
+    <!--  NAVIGATION TOKENS                                          -->
+    <!--  One set of values for the three navigation levels. Level 1 -->
+    <!--  (Crown) reads them in its style; Levels 2 and 3 are read by -->
+    <!--  PanelNavButton. Hierarchy is size and weight, nothing else. -->
+    <!--  =========================================================  -->
+    <x:Double x:Key="NavL1Height">64</x:Double>
+    <x:Double x:Key="NavL1FontSize">14.5</x:Double>
+    <x:Int32 x:Key="NavL1CharSpacing">70</x:Int32>
+
+    <x:Double x:Key="NavL2Height">44</x:Double>
+    <x:Double x:Key="NavL2FontSize">13.5</x:Double>
+    <x:Int32 x:Key="NavL2CharSpacing">55</x:Int32>
+    <x:Double x:Key="NavL2LabelMargin">14</x:Double>
+    <Color x:Key="NavL2Accent">#8266FF</Color>   <!--  Aurora Violet  -->
+
+    <x:Double x:Key="NavL3Height">32</x:Double>
+    <x:Double x:Key="NavL3FontSize">11.5</x:Double>
+    <x:Int32 x:Key="NavL3CharSpacing">45</x:Int32>
+    <x:Double x:Key="NavL3LabelMargin">10</x:Double>
+    <Color x:Key="NavL3Accent">#3EE08F</Color>   <!--  Aurora Green — Level 1 is Polar Cyan (AuroraBrush.Accent), Level 2 Violet  -->
+
+    <!--  =========================================================  -->
+    <!--  CORE BRUSHES  -->
+    <!--  =========================================================  -->
+
+    <!--  Surfaces — two levels and one divider. Chassis is the dark the app sits on:
+          pages, and the AuroraPanel body. Surface is the one step up from it: cards
+          inside a panel, the session footer, the Audio page's inner panels. Border
+          outlines anything on Surface.
+
+          Kept deliberately small. Seven surface tokens existed before, six of them
+          unreferenced (two a byte-identical duplicate pair), while 25 call sites
+          carried these values as raw hex instead. Add a third level only with a
+          reason — every existing surface has to be re-decided against it.  -->
+    <SolidColorBrush x:Key="AuroraBrush.Chassis" Color="#020507" />
+    <SolidColorBrush x:Key="AuroraBrush.Surface" Color="#0A0E14" />
+    <SolidColorBrush x:Key="AuroraBrush.Border"  Color="#1A1E24" />
+
+    <!--  Text  -->
+    <SolidColorBrush x:Key="AuroraBrush.Text"      Color="#E8EEF5" />
+    <SolidColorBrush x:Key="AuroraBrush.TextMuted" Color="#9AAFC4" />
+
+    <!--  Brand core accents  -->
+    <SolidColorBrush x:Key="AuroraBrush.Accent"          Color="#00D4EE" />  <!--  Polar Cyan     -->
+    <SolidColorBrush x:Key="AuroraBrush.AccentSecondary" Color="#6AB4F5" />  <!--  Ice Blue       -->
+    <SolidColorBrush x:Key="AuroraBrush.Focus"           Color="#8266FF" />  <!--  Aurora Violet  -->
+
+    <!--  Extended accents  -->
+    <SolidColorBrush x:Key="AuroraBrush.UV"      Color="#B44FFF" />  <!--  Deep UV / laser   -->
+    <SolidColorBrush x:Key="AuroraBrush.Warning" Color="#FFD15A" />  <!--  Solar Gold        -->
+    <SolidColorBrush x:Key="AuroraBrush.Danger"  Color="#E35D5D" />  <!--  Danger Red        -->
+    <SolidColorBrush x:Key="AuroraBrush.Pink"    Color="#C04CFF" />  <!--  Deep Magenta      -->
+
+    <!--  No FixtureCardBackground gradient: fixture cards are transparent and
+          borderless on purpose, so it went unreferenced from the day it landed.  -->
+
+
+    <!--  =========================================================  -->
+    <!--  VU METER  -->
+    <!--  =========================================================  -->
+
+    <SolidColorBrush x:Key="AuroraVu.OffBrush" Color="#1A2330" />
+    <SolidColorBrush x:Key="AuroraVu.GreenBrush" Color="#38C8C2" />
+    <SolidColorBrush x:Key="AuroraVu.YellowBrush" Color="#C7A65A" />
+    <SolidColorBrush x:Key="AuroraVu.RedBrush" Color="#D15C8F" />
+    <SolidColorBrush
+        x:Key="AuroraVu.PeakBrush"
+        Opacity="0.78"
+        Color="#9B7CFF" />
+
+    <!--  =========================================================  -->
+    <!--  TELEMETRY BAR  -->
+    <!--  =========================================================  -->
+
+    <Style x:Key="TelemetrySeparatorStyle" TargetType="Rectangle">
+        <Setter Property="Width" Value="1" />
+        <Setter Property="Height" Value="16" />
+        <Setter Property="Margin" Value="8,0" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="Fill" Value="{StaticResource AuroraBrush.Border}" />
+        <Setter Property="Opacity" Value="0.4" />
+        <Setter Property="IsHitTestVisible" Value="False" />
+    </Style>
+
+    <!--  =========================================================  -->
+    <!--  CROWN NAV BUTTON  -->
+    <!--  Active state = one coherent light pool beneath the label.  -->
+    <!--  Three layers unify into a single perceived glow region:  -->
+    <!--    ContentGlow   — wide radial pool, primary signal        -->
+    <!--    SelectionIndicator — diffuse horizon atmosphere         -->
+    <!--    BottomGlow    — depth whisper only                      -->
+    <!--  Foreground owned by CrownNavButton.UpdateForeground().    -->
+    <!--  =========================================================  -->
+
+    <Style x:Key="CrownNavButtonStyle" TargetType="nav:CrownNavButton">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Foreground" Value="{StaticResource AuroraBrush.TextMuted}" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="MinWidth" Value="86" />
+        <Setter Property="Height" Value="{StaticResource NavL1Height}" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="UseSystemFocusVisuals" Value="False" />
+
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="nav:CrownNavButton">
+                    <Grid x:Name="Root" Background="Transparent">
+                        <!--  Hover pool — same shape as ContentGlow, cool white, ~35% brightness.
+                              Replaces box wash so hover speaks the same language as active.  -->
+                        <Rectangle
+                            x:Name="HoverGlow"
+                            Height="54"
+                            Margin="-52,0,-52,0"
+                            VerticalAlignment="Bottom"
+                            IsHitTestVisible="False"
+                            Opacity="0">
+                            <Rectangle.Fill>
+                                <RadialGradientBrush Center="0.5,0.88" GradientOrigin="0.5,0.88" RadiusX="0.58" RadiusY="0.70">
+                                    <GradientStop Offset="0.00" Color="#12D8DDE6" />
+                                    <GradientStop Offset="0.25" Color="#0CD8DDE6" />
+                                    <GradientStop Offset="0.55" Color="#05D8DDE6" />
+                                    <GradientStop Offset="1.00" Color="#00000000" />
+                                </RadialGradientBrush>
+                            </Rectangle.Fill>
+                        </Rectangle>
+
+                        <!--  Hover line — same soft bell as SelectionIndicator, cool white.  -->
+                        <Rectangle
+                            x:Name="HoverIndicator"
+                            Height="2"
+                            Margin="-10,0,-10,0"
+                            HorizontalAlignment="Stretch"
+                            VerticalAlignment="Bottom"
+                            IsHitTestVisible="False"
+                            Opacity="0">
+                            <Rectangle.Fill>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                    <GradientStop Offset="0.00" Color="#00D8DDE6" />
+                                    <GradientStop Offset="0.15" Color="#18D8DDE6" />
+                                    <GradientStop Offset="0.42" Color="#30D8DDE6" />
+                                    <GradientStop Offset="0.50" Color="#55D8DDE6" />
+                                    <GradientStop Offset="0.58" Color="#30D8DDE6" />
+                                    <GradientStop Offset="0.85" Color="#18D8DDE6" />
+                                    <GradientStop Offset="1.00" Color="#00D8DDE6" />
+                                </LinearGradientBrush>
+                            </Rectangle.Fill>
+                        </Rectangle>
+
+                        <!--  Light pool — primary active signal.
+                              Bottom-anchored, bleeds wide. GradientOrigin near the floor
+                              so light appears to emerge upward through the label.  -->
+                        <Rectangle
+                            x:Name="ContentGlow"
+                            Height="54"
+                            Margin="-52,0,-52,0"
+                            VerticalAlignment="Bottom"
+                            IsHitTestVisible="False"
+                            Opacity="0">
+                            <Rectangle.Fill>
+                                <RadialGradientBrush Center="0.5,0.88" GradientOrigin="0.5,0.88" RadiusX="0.58" RadiusY="0.70">
+                                    <GradientStop Offset="0.00" Color="#5500D4EE" />
+                                    <GradientStop Offset="0.25" Color="#3300D4EE" />
+                                    <GradientStop Offset="0.55" Color="#1200D4EE" />
+                                    <GradientStop Offset="1.00" Color="#00000000" />
+                                </RadialGradientBrush>
+                            </Rectangle.Fill>
+                        </Rectangle>
+
+                        <!--  Label  -->
+                        <TextBlock
+                            x:Name="Label"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            CharacterSpacing="{StaticResource NavL1CharSpacing}"
+                            FontSize="{StaticResource NavL1FontSize}"
+                            FontWeight="Normal"
+                            Foreground="{StaticResource AuroraBrush.TextMuted}"
+                            Text="{TemplateBinding Content}" />
+
+                        <!--  Horizon atmosphere — active only.
+                              Single soft bell-curve gradient, no hard core.
+                              Reads as atmosphere, not geometry.  -->
+                        <Rectangle
+                            x:Name="SelectionIndicator"
+                            Height="2"
+                            Margin="-10,0,-10,0"
+                            HorizontalAlignment="Stretch"
+                            VerticalAlignment="Bottom"
+                            IsHitTestVisible="False"
+                            Opacity="0">
+                            <Rectangle.Fill>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                    <GradientStop Offset="0.00" Color="#0000D4EE" />
+                                    <GradientStop Offset="0.15" Color="#3300D4EE" />
+                                    <GradientStop Offset="0.42" Color="#8800D4EE" />
+                                    <GradientStop Offset="0.47" Color="#EEB8F0FF" />
+                                    <GradientStop Offset="0.50" Color="#FFEEFFFE" />
+                                    <GradientStop Offset="0.53" Color="#EEB8F0FF" />
+                                    <GradientStop Offset="0.58" Color="#8800D4EE" />
+                                    <GradientStop Offset="0.85" Color="#3300D4EE" />
+                                    <GradientStop Offset="1.00" Color="#0000D4EE" />
+                                </LinearGradientBrush>
+                            </Rectangle.Fill>
+                        </Rectangle>
+
+                        <!--  Depth whisper — imperceptible as a separate layer,
+                              exists only to add warmth beneath the horizon.  -->
+                        <Rectangle
+                            x:Name="BottomGlow"
+                            Height="6"
+                            Margin="4,0,4,-1"
+                            VerticalAlignment="Bottom"
+                            IsHitTestVisible="False"
+                            Opacity="0">
+                            <Rectangle.Fill>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                    <GradientStop Offset="0.00" Color="#00000000" />
+                                    <GradientStop Offset="0.50" Color="#2000D4EE" />
+                                    <GradientStop Offset="1.00" Color="#00000000" />
+                                </LinearGradientBrush>
+                            </Rectangle.Fill>
+                        </Rectangle>
+
+                        <VisualStateManager.VisualStateGroups>
+
+                            <VisualStateGroup x:Name="ActiveStates">
+                                <VisualState x:Name="Inactive" />
+                                <VisualState x:Name="Active">
+                                    <VisualState.Setters>
+                                        <Setter Target="Label.Foreground" Value="{StaticResource AuroraBrush.Accent}" />
+                                        <Setter Target="Label.FontWeight" Value="SemiBold" />
+                                        <Setter Target="ContentGlow.Opacity" Value="1.0" />
+                                        <Setter Target="SelectionIndicator.Opacity" Value="1.0" />
+                                        <Setter Target="BottomGlow.Opacity" Value="0.10" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                            </VisualStateGroup>
+
+                            <VisualStateGroup x:Name="CommonStates">
+                                <VisualState x:Name="Normal" />
+                                <VisualState x:Name="PointerOver">
+                                    <VisualState.Setters>
+                                        <Setter Target="HoverGlow.Opacity" Value="1.0" />
+                                        <Setter Target="HoverIndicator.Opacity" Value="1.0" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="Pressed">
+                                    <VisualState.Setters>
+                                        <Setter Target="HoverGlow.Opacity" Value="0.6" />
+                                        <Setter Target="HoverIndicator.Opacity" Value="0.6" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="Disabled">
+                                    <VisualState.Setters>
+                                        <Setter Target="Label.Opacity" Value="0.3" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                            </VisualStateGroup>
+
+                        </VisualStateManager.VisualStateGroups>
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!--  =========================================================  -->
+    <!--  SESSION CONTROL — shared bottom bar on Studio/Rig/Vibes  -->
+    <!--  =========================================================  -->
+    <!--  FIXTURE CHIP BUTTON — no PointerOver background change    -->
+    <!--  Used for selected/primary roster chips so hover doesn't   -->
+    <!--  override the selection color.                             -->
+    <!--  =========================================================  -->
+
+    <Style x:Key="FixtureChipLockedStyle" TargetType="Button">
+        <Setter Property="UseSystemFocusVisuals" Value="False"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border
+                        Background="{TemplateBinding Background}"
+                        BorderBrush="{TemplateBinding BorderBrush}"
+                        BorderThickness="{TemplateBinding BorderThickness}"
+                        CornerRadius="{TemplateBinding CornerRadius}"
+                        Padding="{TemplateBinding Padding}">
+                        <ContentPresenter
+                            HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                            VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                            Content="{TemplateBinding Content}"/>
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <!--
+        Studio engine section card — the one container every engine workspace (Color, Stage, Motion, Transition,
+        Effects) groups its controls in. Deliberately fainter than Surface/Border: a hint of tint and a hairline,
+        so the controls inside carry the eye, not the box around them.
+    -->
+    <Style x:Key="EngineCardStyle" TargetType="Border">
+        <Setter Property="Background"      Value="#08FFFFFF" />
+        <Setter Property="BorderBrush"     Value="#12FFFFFF" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius"    Value="6" />
+        <Setter Property="Padding"         Value="12,10" />
+    </Style>
+
+
+    <!--  =========================================================  -->
+
+    <!--  Segmented time-scale buttons (1× / 10× / 50×)  -->
+    <Style x:Key="SessionSegmentButtonStyle" TargetType="Button">
+        <Setter Property="Background" Value="#111820" />
+        <Setter Property="Foreground" Value="{StaticResource AuroraBrush.TextMuted}" />
+        <Setter Property="BorderBrush" Value="{StaticResource AuroraBrush.Border}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="FontSize" Value="10.5" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Padding" Value="10,5" />
+        <Setter Property="MinWidth" Value="38" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="UseSystemFocusVisuals" Value="False" />
+    </Style>
+
+    <!--  Action buttons (Prev, Auto, Next, Manual)  -->
+    <Style x:Key="SessionActionButtonStyle" TargetType="Button">
+        <Setter Property="Background" Value="#111820" />
+        <Setter Property="Foreground" Value="{StaticResource AuroraBrush.TextMuted}" />
+        <Setter Property="BorderBrush" Value="{StaticResource AuroraBrush.Border}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="FontSize" Value="10.5" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Padding" Value="10,5" />
+        <Setter Property="CornerRadius" Value="4" />
+        <Setter Property="UseSystemFocusVisuals" Value="False" />
+    </Style>
+
+    <!--  Reset — visually subordinate, no border at rest  -->
+    <Style x:Key="SessionResetButtonStyle" TargetType="Button">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Foreground" Value="{StaticResource AuroraBrush.TextMuted}" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="FontSize" Value="10.5" />
+        <Setter Property="Padding" Value="10,5" />
+        <Setter Property="CornerRadius" Value="4" />
+        <Setter Property="Opacity" Value="0.45" />
+        <Setter Property="UseSystemFocusVisuals" Value="False" />
+    </Style>
+
+    <!--  =========================================================  -->
+    <!--  PANEL NAV BUTTON                                          -->
+    <!--  Inverted Crown nav — line at top, glow falls downward.   -->
+    <!--  Active accent = AuroraBrush.Focus (violet).              -->
+    <!--  =========================================================  -->
+
+    <Style TargetType="common:PanelNavButton">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Foreground" Value="{StaticResource AuroraBrush.TextMuted}" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="MinWidth" Value="0" />
+        <Setter Property="Height" Value="44" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="UseSystemFocusVisuals" Value="False" />
+
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="common:PanelNavButton">
+                    <Grid x:Name="Root" Background="Transparent">
+
+                        <!--  Hover pool — cool white, top-anchored, bleeds downward  -->
+                        <Rectangle
+                            x:Name="HoverGlow"
+                            Height="44"
+                            Margin="-40,0,-40,0"
+                            VerticalAlignment="Top"
+                            IsHitTestVisible="False"
+                            Opacity="0">
+                            <Rectangle.Fill>
+                                <RadialGradientBrush Center="0.5,0.12" GradientOrigin="0.5,0.12" RadiusX="0.58" RadiusY="0.70">
+                                    <GradientStop Offset="0.00" Color="#12D8DDE6" />
+                                    <GradientStop Offset="0.25" Color="#0CD8DDE6" />
+                                    <GradientStop Offset="0.55" Color="#05D8DDE6" />
+                                    <GradientStop Offset="1.00" Color="#00000000" />
+                                </RadialGradientBrush>
+                            </Rectangle.Fill>
+                        </Rectangle>
+
+                        <!--  Hover line — cool white bell, top edge  -->
+                        <Rectangle
+                            x:Name="HoverIndicator"
+                            Height="2"
+                            Margin="-10,0,-10,0"
+                            HorizontalAlignment="Stretch"
+                            VerticalAlignment="Top"
+                            IsHitTestVisible="False"
+                            Opacity="0">
+                            <Rectangle.Fill>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                    <GradientStop Offset="0.00" Color="#00D8DDE6" />
+                                    <GradientStop Offset="0.15" Color="#18D8DDE6" />
+                                    <GradientStop Offset="0.42" Color="#30D8DDE6" />
+                                    <GradientStop Offset="0.50" Color="#55D8DDE6" />
+                                    <GradientStop Offset="0.58" Color="#30D8DDE6" />
+                                    <GradientStop Offset="0.85" Color="#18D8DDE6" />
+                                    <GradientStop Offset="1.00" Color="#00D8DDE6" />
+                                </LinearGradientBrush>
+                            </Rectangle.Fill>
+                        </Rectangle>
+
+                        <!--  Light pool — violet, top-anchored, bleeds downward  -->
+                        <Rectangle
+                            x:Name="ContentGlow"
+                            Height="44"
+                            Margin="-40,0,-40,0"
+                            VerticalAlignment="Top"
+                            IsHitTestVisible="False"
+                            Opacity="0">
+                            <Rectangle.Fill>
+                                <RadialGradientBrush Center="0.5,0.12" GradientOrigin="0.5,0.12" RadiusX="0.58" RadiusY="0.70">
+                                    <GradientStop Offset="0.00" Color="#558266FF" />
+                                    <GradientStop Offset="0.25" Color="#338266FF" />
+                                    <GradientStop Offset="0.55" Color="#128266FF" />
+                                    <GradientStop Offset="1.00" Color="#00000000" />
+                                </RadialGradientBrush>
+                            </Rectangle.Fill>
+                        </Rectangle>
+
+                        <!--  Label — sits below the horizon line  -->
+                        <TextBlock
+                            x:Name="Label"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            Margin="14,0"
+                            CharacterSpacing="55"
+                            FontSize="13.5"
+                            FontWeight="SemiBold"
+                            TextTrimming="CharacterEllipsis"
+                            Foreground="{StaticResource AuroraBrush.TextMuted}"
+                            Text="{TemplateBinding Content}" />
+
+                        <!--  Horizon line — violet bell-curve with white hot spot at centre  -->
+                        <Rectangle
+                            x:Name="SelectionIndicator"
+                            Height="2"
+                            Margin="-10,0,-10,0"
+                            HorizontalAlignment="Stretch"
+                            VerticalAlignment="Top"
+                            IsHitTestVisible="False"
+                            Opacity="0">
+                            <Rectangle.Fill>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                    <GradientStop Offset="0.00" Color="#008266FF" />
+                                    <GradientStop Offset="0.15" Color="#338266FF" />
+                                    <GradientStop Offset="0.42" Color="#888266FF" />
+                                    <GradientStop Offset="0.47" Color="#EEB8C8FF" />
+                                    <GradientStop Offset="0.50" Color="#FFEEF4FF" />
+                                    <GradientStop Offset="0.53" Color="#EEB8C8FF" />
+                                    <GradientStop Offset="0.58" Color="#888266FF" />
+                                    <GradientStop Offset="0.85" Color="#338266FF" />
+                                    <GradientStop Offset="1.00" Color="#008266FF" />
+                                </LinearGradientBrush>
+                            </Rectangle.Fill>
+                        </Rectangle>
+
+                        <!--  Top whisper — depth above the horizon  -->
+                        <Rectangle
+                            x:Name="TopGlow"
+                            Height="6"
+                            Margin="4,-1,4,0"
+                            VerticalAlignment="Top"
+                            IsHitTestVisible="False"
+                            Opacity="0">
+                            <Rectangle.Fill>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                    <GradientStop Offset="0.00" Color="#00000000" />
+                                    <GradientStop Offset="0.50" Color="#208266FF" />
+                                    <GradientStop Offset="1.00" Color="#00000000" />
+                                </LinearGradientBrush>
+                            </Rectangle.Fill>
+                        </Rectangle>
+
+                        <VisualStateManager.VisualStateGroups>
+
+                            <VisualStateGroup x:Name="ActiveStates">
+                                <VisualState x:Name="Inactive" />
+                                <VisualState x:Name="Active">
+                                    <VisualState.Setters>
+                                        <Setter Target="ContentGlow.Opacity" Value="1.0" />
+                                        <Setter Target="SelectionIndicator.Opacity" Value="1.0" />
+                                        <Setter Target="TopGlow.Opacity" Value="0.10" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                            </VisualStateGroup>
+
+                            <VisualStateGroup x:Name="CommonStates">
+                                <VisualState x:Name="Normal" />
+                                <VisualState x:Name="PointerOver">
+                                    <VisualState.Setters>
+                                        <Setter Target="HoverGlow.Opacity" Value="1.0" />
+                                        <Setter Target="HoverIndicator.Opacity" Value="1.0" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="Pressed">
+                                    <VisualState.Setters>
+                                        <Setter Target="HoverGlow.Opacity" Value="0.6" />
+                                        <Setter Target="HoverIndicator.Opacity" Value="0.6" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="Disabled">
+                                    <VisualState.Setters>
+                                        <Setter Target="Label.Opacity" Value="0.3" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                            </VisualStateGroup>
+
+                        </VisualStateManager.VisualStateGroups>
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!--  =========================================================  -->
+    <!--  AURORA SECTION HEADER                                      -->
+    <!--  Groups content inside a panel. The lower-level partner    -->
+    <!--  to AuroraPanel — never used at the panel level.           -->
+    <!--  Usage: <common:AuroraSectionHeader Text="PROFILES"/>      -->
+    <!--  =========================================================  -->
+
+    <Style TargetType="common:AuroraSectionHeader">
+        <Setter Property="IsTabStop" Value="False" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="common:AuroraSectionHeader">
+                    <TextBlock
+                        CharacterSpacing="200"
+                        FontSize="10"
+                        FontWeight="SemiBold"
+                        Foreground="{StaticResource AuroraBrush.TextMuted}"
+                        Opacity="0.5"
+                        Text="{TemplateBinding Text}" />
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!--  =========================================================  -->
+    <!--  AURORA PANEL                                               -->
+    <!--  Instrument module: header (icon + title) +               -->
+    <!--  navigation strip (multi-item, underline) + content.      -->
+    <!--  Usage: <common:AuroraPanel Title="ENERGY RESPONSE"        -->
+    <!--             IconGlyph="&#xE945;" NavigationLabel="Overall" -->
+    <!--             Content="..."/>                                 -->
+    <!--  =========================================================  -->
+
+    <Style TargetType="common:AuroraPanel">
+        <Setter Property="IsTabStop" Value="False" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="VerticalContentAlignment" Value="Stretch" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="common:AuroraPanel">
+
+                    <Grid Margin="0,-1,0,0">
+
+                        <!--  ── TOP BORDER — hidden by default, opt-in via ShowTopBorder  -->
+                        <Rectangle
+                            x:Name="TopBorder"
+                            Height="1"
+                            VerticalAlignment="Top"
+                            Visibility="Collapsed"
+                            Fill="{StaticResource AuroraBrush.Border}" />
+
+                        <!--  ── LEFT BORDER — transparent at top, solid 20% down  ────────  -->
+                        <Rectangle
+                            Width="1"
+                            HorizontalAlignment="Left">
+                            <Rectangle.Fill>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                    <GradientStop Offset="0.00" Color="#00000000" />
+                                    <GradientStop Offset="0.20" Color="#FF1B2330" />
+                                </LinearGradientBrush>
+                            </Rectangle.Fill>
+                        </Rectangle>
+
+                        <!--  ── RIGHT BORDER — transparent at top, solid 20% down  ───────  -->
+                        <Rectangle
+                            Width="1"
+                            HorizontalAlignment="Right">
+                            <Rectangle.Fill>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                    <GradientStop Offset="0.00" Color="#00000000" />
+                                    <GradientStop Offset="0.20" Color="#FF1B2330" />
+                                </LinearGradientBrush>
+                            </Rectangle.Fill>
+                        </Rectangle>
+
+                        <!--  ── PANEL BODY ──────────────────────────────────────────────  -->
+                        <Border
+                            Margin="1,1,1,0"
+                            Background="{StaticResource AuroraBrush.Chassis}">
+
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />  <!--  Nav strip   -->
+                                    <RowDefinition Height="*"    />  <!--  Content      -->
+                                    <RowDefinition Height="Auto" />  <!--  Telemetry    -->
+                                </Grid.RowDefinitions>
+
+                                <!--  ── NAV STRIP — left-aligned, equal gaps, content-sized  -->
+                                <!--  24px side margins keep button glow from being clipped  -->
+                                <common:NavStrip
+                                    x:Name="NavStrip"
+                                    Grid.Row="0"
+                                    Level="Secondary" />
+
+                                <!--  ── CONTENT ─────────────────────────────────────────  -->
+                                <ContentPresenter
+                                    Grid.Row="1"
+                                    HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                    VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                    Content="{TemplateBinding Content}"
+                                    ContentTemplate="{TemplateBinding ContentTemplate}" />
+
+                                <!--  ── TELEMETRY STRIP — palette swatches + future info  -->
+                                <Grid
+                                    x:Name="SwatchRow"
+                                    Grid.Row="2"
+                                    Height="6"
+                                    Visibility="Collapsed">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <Rectangle x:Name="SwatchPrimary"   Grid.Column="0" />
+                                    <Rectangle x:Name="SwatchSecondary" Grid.Column="1" />
+                                    <Rectangle x:Name="SwatchAccent"    Grid.Column="2" />
+                                </Grid>
+
+                            </Grid>
+                        </Border>
+                        <!--  /Panel body  -->
+
+                    </Grid>
+
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+
+</ResourceDictionary>

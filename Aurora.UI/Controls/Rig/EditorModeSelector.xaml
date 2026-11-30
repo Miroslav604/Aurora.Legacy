@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<UserControl
+    x:Class="Aurora.UI.Controls.Rig.EditorModeSelector"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!--  Color | Channels — same segmented-button idiom as the session footer's 1x/10x/50x group.  -->
+    <Border Padding="16,10,16,8">
+        <StackPanel Orientation="Horizontal" Spacing="0" HorizontalAlignment="Left">
+            <Button
+                x:Name="BtnColor"
+                Content="Color"
+                Style="{StaticResource SessionSegmentButtonStyle}"
+                CornerRadius="4,0,0,4"
+                Click="OnColorClick"/>
+            <Button
+                x:Name="BtnChannels"
+                Content="Channels"
+                Style="{StaticResource SessionSegmentButtonStyle}"
+                CornerRadius="0,4,4,0"
+                Click="OnChannelsClick"/>
+        </StackPanel>
+    </Border>
+</UserControl>

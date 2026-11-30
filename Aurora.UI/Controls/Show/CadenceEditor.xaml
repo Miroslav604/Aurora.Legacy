@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="utf-8"?>
+<UserControl
+    x:Class="Aurora.UI.Controls.Show.CadenceEditor"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <StackPanel Spacing="14">
+
+        <!-- ── Mode + Blend ── -->
+        <StackPanel >
+            <StackPanel Spacing="10">
+
+                <TextBlock x:Name="Heading" Visibility="Collapsed"
+                           FontSize="9" FontWeight="SemiBold"
+                           Foreground="{StaticResource AuroraBrush.TextMuted}" Opacity="0.6"
+                           CharacterSpacing="150"/>
+
+                <!-- Mode selector -->
+                <StackPanel Spacing="4">
+                    <TextBlock Text="Mode" FontSize="12" FontWeight="Medium"
+                               Foreground="{StaticResource AuroraBrush.Text}" Opacity="0.8"/>
+                    <StackPanel Orientation="Horizontal" Spacing="0">
+                        <Button x:Name="BtnModeManual" Content="Manual"
+                                Style="{StaticResource SessionSegmentButtonStyle}"
+                                CornerRadius="4,0,0,4" Tag="Manual"
+                                Click="OnModeClick"/>
+                        <Button x:Name="BtnModeTimer" Content="Timer"
+                                Style="{StaticResource SessionSegmentButtonStyle}"
+                                CornerRadius="0" Tag="Timer"
+                                Click="OnModeClick"/>
+                        <Button x:Name="BtnModeMusic" Content="Music"
+                                Style="{StaticResource SessionSegmentButtonStyle}"
+                                CornerRadius="0,4,4,0" Tag="Music"
+                                Click="OnModeClick"/>
+                    </StackPanel>
+                    <TextBlock Text="what drives look changes"
+                               FontSize="9"
+                               Foreground="{StaticResource AuroraBrush.TextMuted}" Opacity="0.4"/>
+                </StackPanel>
+
+                <!-- Blend Duration -->
+                <StackPanel Spacing="4">
+                    <Grid>
+                        <TextBlock Text="Blend Duration" FontSize="12" FontWeight="Medium"
+                                   Foreground="{StaticResource AuroraBrush.Text}" Opacity="0.8"
+                                   VerticalAlignment="Center"/>
+                        <TextBlock Text="0 – 8.0 s" FontSize="9"
+                                   Foreground="{StaticResource AuroraBrush.TextMuted}" Opacity="0.4"
+                                   HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                    </Grid>
+                    <Slider x:Name="BlendDuration" Minimum="0" Maximum="8" StepFrequency="0.5"
+                            ValueChanged="OnBlendDurationChanged"/>
+                    <TextBlock x:Name="BlendDurationVal"
+                               FontSize="13" FontWeight="Medium"
+                               Foreground="{StaticResource AuroraBrush.Text}" Opacity="0.75"
+                               Text="2.0 s"/>
+                </StackPanel>
+
+            </StackPanel>
+        </StackPanel>
+
+        <!-- ── Timer settings (Timer or Music mode) ── -->
+        <StackPanel x:Name="TimerSection" Visibility="Collapsed" >
+            <StackPanel Spacing="10">
+                <TextBlock Text="TIMER" FontSize="9" FontWeight="SemiBold"
+                           Foreground="{StaticResource AuroraBrush.TextMuted}" Opacity="0.4"
+                           CharacterSpacing="150"/>
+                <Grid ColumnSpacing="8">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Grid.Column="0" Spacing="4">
+                        <TextBlock Text="Min (s)" FontSize="11"
+                                   Foreground="{StaticResource AuroraBrush.TextMuted}" Opacity="0.6"/>
+                        <Slider x:Name="TimerMin" Minimum="1" Maximum="60" StepFrequency="1"
+                                ValueChanged="OnTimerChanged"/>
+                        <TextBlock x:Name="TimerMinVal" Text="8 s"
+                                   FontSize="12" FontWeight="Medium"
+                                   Foreground="{StaticResource AuroraBrush.Text}" Opacity="0.75"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Spacing="4">
+                        <TextBlock Text="Max (s)" FontSize="11"
+                                   Foreground="{StaticResource AuroraBrush.TextMuted}" Opacity="0.6"/>
+                        <Slider x:Name="TimerMax" Minimum="1" Maximum="120" StepFrequency="1"
+                                ValueChanged="OnTimerChanged"/>
+                        <TextBlock x:Name="TimerMaxVal" Text="16 s"
+                                   FontSize="12" FontWeight="Medium"
+                                   Foreground="{StaticResource AuroraBrush.Text}" Opacity="0.75"/>
+                    </StackPanel>
+                </Grid>
+            </StackPanel>
+        </StackPanel>
+
+        <!-- ── Music settings (Music mode only) ── -->
+        <StackPanel x:Name="MusicSection" Visibility="Collapsed" >
+            <StackPanel Spacing="10">
+                <TextBlock Text="MUSIC TRIGGERS" FontSize="9" FontWeight="SemiBold"
+                           Foreground="{StaticResource AuroraBrush.TextMuted}" Opacity="0.4"
+                           CharacterSpacing="150"/>
+
+                <!-- Trigger checkboxes -->
+                <Grid ColumnSpacing="8">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Grid.Column="0" Spacing="4">
+                        <CheckBox x:Name="TriggerBeat" Content="Beat"
+                                  Checked="OnMusicTriggerChanged" Unchecked="OnMusicTriggerChanged"/>
+                        <CheckBox x:Name="TriggerBassHit" Content="Bass Hit"
+                                  Checked="OnMusicTriggerChanged" Unchecked="OnMusicTriggerChanged"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Spacing="4">
+                        <CheckBox x:Name="TriggerTransient" Content="Transient"
+                                  Checked="OnMusicTriggerChanged" Unchecked="OnMusicTriggerChanged"/>
+                        <CheckBox x:Name="TriggerEnergyRise" Content="Energy Rise"
+                                  Checked="OnMusicTriggerChanged" Unchecked="OnMusicTriggerChanged"/>
+                    </StackPanel>
+                </Grid>
+
+                <!-- Music sliders -->
+                <Grid ColumnSpacing="8">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Grid.Column="0" Spacing="4">
+                        <TextBlock Text="Min Strength" FontSize="11"
+                                   Foreground="{StaticResource AuroraBrush.TextMuted}" Opacity="0.6"/>
+                        <Slider x:Name="MusicMinStrength" Minimum="0" Maximum="1" StepFrequency="0.05"
+                                ValueChanged="OnMusicChanged"/>
+                        <TextBlock x:Name="MusicMinStrengthVal" Text="0.00"
+                                   FontSize="12" FontWeight="Medium"
+                                   Foreground="{StaticResource AuroraBrush.Text}" Opacity="0.75"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Spacing="4">
+                        <TextBlock Text="Cooldown (s)" FontSize="11"
+                                   Foreground="{StaticResource AuroraBrush.TextMuted}" Opacity="0.6"/>
+                        <Slider x:Name="MusicCooldown" Minimum="0" Maximum="30" StepFrequency="0.5"
+                                ValueChanged="OnMusicChanged"/>
+                        <TextBlock x:Name="MusicCooldownVal" Text="0.0 s"
+                                   FontSize="12" FontWeight="Medium"
+                                   Foreground="{StaticResource AuroraBrush.Text}" Opacity="0.75"/>
+                    </StackPanel>
+                </Grid>
+
+                <StackPanel Spacing="4">
+                    <TextBlock Text="Fallback Window (s)" FontSize="11"
+                               Foreground="{StaticResource AuroraBrush.TextMuted}" Opacity="0.6"/>
+                    <Slider x:Name="MusicFallback" Minimum="4" Maximum="60" StepFrequency="1"
+                            ValueChanged="OnMusicChanged"/>
+                    <TextBlock x:Name="MusicFallbackVal" Text="12 s"
+                               FontSize="12" FontWeight="Medium"
+                               Foreground="{StaticResource AuroraBrush.Text}" Opacity="0.75"/>
+                </StackPanel>
+
+            </StackPanel>
+        </StackPanel>
+
+    </StackPanel>
+</UserControl>

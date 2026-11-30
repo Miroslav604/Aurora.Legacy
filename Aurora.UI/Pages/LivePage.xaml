@@ -1,0 +1,302 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="Aurora.UI.Pages.LivePage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:rig="using:Aurora.UI.Controls.Rig"
+    xmlns:audio="using:Aurora.UI.Controls.Audio"
+    xmlns:common="using:Aurora.UI.Controls.Common">
+
+    <Grid Background="{StaticResource AuroraBrush.Chassis}">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="7*"/>
+            <ColumnDefinition Width="3*" MinWidth="260"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- Stage -->
+        <rig:Stage x:Name="StageControl" Grid.Column="0"/>
+
+        <!-- Right panel -->
+        <!-- Phase navigation and the vibe tiles below are driven by PhaseVibeSelector. -->
+        <common:AuroraPanel
+            x:Name="LivePanel"
+            Grid.Column="1">
+
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="80"/>
+                </Grid.RowDefinitions>
+
+                <!-- Scrollable content -->
+                <ScrollViewer
+                    Grid.Row="0"
+                    VerticalScrollBarVisibility="Auto"
+                    HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel Spacing="14" Padding="14">
+
+                        <!-- ── VIBE tiles ──
+                             Height is reserved by PhaseVibeSelector, so the summary below does not
+                             shift when a phase needs fewer rows than another. -->
+                        <Grid x:Name="VibeTileHost" ColumnSpacing="6" RowSpacing="6">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                        </Grid>
+
+                        <!-- ── ENGINE SUMMARY ── -->
+                        <StackPanel Spacing="4">
+                            <common:AuroraSectionHeader Text="ENGINE SUMMARY"/>
+                            <Border Padding="10,8" Background="{StaticResource AuroraBrush.Surface}"
+                                    BorderBrush="{StaticResource AuroraBrush.Border}" BorderThickness="1" CornerRadius="6">
+                                <Grid ColumnSpacing="8" RowSpacing="5">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="72"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition/>
+                                        <RowDefinition/>
+                                        <RowDefinition/>
+                                        <RowDefinition/>
+                                    </Grid.RowDefinitions>
+
+                                    <TextBlock Grid.Row="0" Grid.Column="0" Text="Color"
+                                               FontSize="11" Foreground="{StaticResource AuroraBrush.TextMuted}" Opacity="0.55"/>
+                                    <TextBlock x:Name="SummaryColor" Grid.Row="0" Grid.Column="1"
+                                               FontSize="11"
+                                               Foreground="{StaticResource AuroraBrush.Text}" Opacity="0.8"
+                                               TextTrimming="CharacterEllipsis"/>
+
+                                    <TextBlock Grid.Row="1" Grid.Column="0" Text="Stage"
+                                               FontSize="11" Foreground="{StaticResource AuroraBrush.TextMuted}" Opacity="0.55"/>
+                                    <TextBlock x:Name="SummaryStage" Grid.Row="1" Grid.Column="1"
+                                               FontSize="11"
+                                               Foreground="{StaticResource AuroraBrush.Text}" Opacity="0.8"
+                                               TextTrimming="CharacterEllipsis"/>
+
+                                    <TextBlock Grid.Row="2" Grid.Column="0" Text="Motion"
+                                               FontSize="11" Foreground="{StaticResource AuroraBrush.TextMuted}" Opacity="0.55"/>
+                                    <TextBlock x:Name="SummaryMotion" Grid.Row="2" Grid.Column="1"
+                                               FontSize="11"
+                                               Foreground="{StaticResource AuroraBrush.Text}" Opacity="0.8"
+                                               TextTrimming="CharacterEllipsis"/>
+
+                                    <TextBlock Grid.Row="3" Grid.Column="0" Text="Transition"
+                                               FontSize="11" Foreground="{StaticResource AuroraBrush.TextMuted}" Opacity="0.55"/>
+                                    <TextBlock x:Name="SummaryTransition" Grid.Row="3" Grid.Column="1"
+                                               FontSize="11"
+                                               Foreground="{StaticResource AuroraBrush.Text}" Opacity="0.8"
+                                               TextTrimming="CharacterEllipsis"/>
+                                </Grid>
+                            </Border>
+                        </StackPanel>
+
+                        <!--
+                            ── EFFECTS ──
+                            One card per effect, not a row of flat buttons: a card can hold a profile
+                            picker when the effect has a real catalog behind it and can hold nothing
+                            extra when it doesn't. Fog/Haze took the picker shape as of step 4 of
+                            BACKLOG.md, "Commission the hazer"; Strobe took it 2026-09-27 when
+                            StrobeProfile replaced the old flat intensity/cooldown-only shape; Laser
+                            took it 2026-10-02 when EffectsProfiles.All grew real baseline content
+                            (Front/Back Laser Clips) and its old momentary burst was retired. All three
+                            catalogs' VALUES are still uncommissioned placeholders, which is a tuning
+                            gap rather than a wiring one.
+                        -->
+                        <StackPanel Spacing="8">
+                            <common:AuroraSectionHeader Text="EFFECTS"/>
+
+                            <Border Padding="10,8" Background="{StaticResource AuroraBrush.Surface}"
+                                    BorderBrush="{StaticResource AuroraBrush.Border}" BorderThickness="1" CornerRadius="6">
+                                <StackPanel Spacing="8">
+                                    <Grid ColumnSpacing="8">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Grid.Column="0" Text="UV" VerticalAlignment="Center"
+                                                   FontSize="12" FontWeight="SemiBold"
+                                                   Foreground="{StaticResource AuroraBrush.Text}" Opacity="0.85"/>
+                                        <Button x:Name="BtnUV" Grid.Column="1" Width="44" Height="22"
+                                                Style="{StaticResource FixtureChipLockedStyle}"
+                                                Background="Transparent" BorderThickness="0" Padding="0"
+                                                Click="OnUvToggleClick">
+                                            <Grid Width="44" Height="22">
+                                                <Border x:Name="UVTrack" Width="44" Height="22" CornerRadius="11" BorderThickness="1"/>
+                                                <Ellipse x:Name="UVThumb" Width="16" Height="16" Margin="3"
+                                                         VerticalAlignment="Center" HorizontalAlignment="Left"
+                                                         Fill="#FFE6EAF0">
+                                                    <Ellipse.RenderTransform>
+                                                        <TranslateTransform/>
+                                                    </Ellipse.RenderTransform>
+                                                </Ellipse>
+                                            </Grid>
+                                        </Button>
+                                    </Grid>
+                                    <ComboBox x:Name="UvProfilePicker"
+                                              HorizontalAlignment="Stretch"
+                                              FontSize="11"
+                                              SelectionChanged="OnUvProfileChanged"/>
+                                </StackPanel>
+                            </Border>
+
+                            <!--
+                                Fog/Haze — the same card shape as UV (toggle + picker), because the
+                                haze level is an operator selection with a real catalog behind it.
+                                Two ways it is NOT like the other three, and both matter:
+
+                                  * It is not a LiveEffectType and there is no burst. This is a
+                                    sustained target, so the toggle means "the picked preset" vs
+                                    "atmosphere.off" — and Off is a closed pump on a machine that
+                                    stays hot, not a power-down (Specs.Reference/07-Profiles.md).
+                                  * Changing the picker while it is ON applies immediately, where
+                                    UV's picker locks once lit. UV samples its profile on the press
+                                    that latches it; haze is restated every tick, so re-selecting
+                                    IS the interaction.
+
+                                What the toggle shows is ShowStatus.AtmospherePresetId, never the
+                                click — the same rule the other three follow. Note that status
+                                reports what Aurora commanded and cannot report what the machine
+                                did: the DMX link is output-only, so an empty tank looks identical.
+                            -->
+                            <Border Padding="10,8" Background="{StaticResource AuroraBrush.Surface}"
+                                    BorderBrush="{StaticResource AuroraBrush.Border}" BorderThickness="1" CornerRadius="6">
+                                <StackPanel Spacing="8">
+                                    <Grid ColumnSpacing="8">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Grid.Column="0" Text="Fog / Haze" VerticalAlignment="Center"
+                                                   FontSize="12" FontWeight="SemiBold"
+                                                   Foreground="{StaticResource AuroraBrush.Text}" Opacity="0.85"/>
+                                        <Button x:Name="BtnHaze" Grid.Column="1" Width="44" Height="22"
+                                                Style="{StaticResource FixtureChipLockedStyle}"
+                                                Background="Transparent" BorderThickness="0" Padding="0"
+                                                Click="OnHazeToggleClick">
+                                            <Grid Width="44" Height="22">
+                                                <Border x:Name="HazeTrack" Width="44" Height="22" CornerRadius="11" BorderThickness="1"/>
+                                                <Ellipse x:Name="HazeThumb" Width="16" Height="16" Margin="3"
+                                                         VerticalAlignment="Center" HorizontalAlignment="Left"
+                                                         Fill="#FFE6EAF0">
+                                                    <Ellipse.RenderTransform>
+                                                        <TranslateTransform/>
+                                                    </Ellipse.RenderTransform>
+                                                </Ellipse>
+                                            </Grid>
+                                        </Button>
+                                    </Grid>
+                                    <ComboBox x:Name="HazePresetPicker"
+                                              HorizontalAlignment="Stretch"
+                                              FontSize="11"
+                                              SelectionChanged="OnHazePresetChanged"/>
+                                </StackPanel>
+                            </Border>
+
+                            <!--
+                                Laser — the same card shape as UV/Haze (toggle + picker), since
+                                2026-10-02: the old momentary burst (TriggerEffect(LiveEffectType.Laser),
+                                fast-cycling geometry, no profile) is gone, and baseline laser content
+                                (Front/Back Laser Clips) is a continuous look, not a burst flavor — a
+                                Haze-shaped thing, same reasoning that moved UV out of this enum a day
+                                earlier. The picker lists GetEffectsProfiles() minus Standard, same as
+                                Haze excludes Off: Standard is what the toggle OFF means, not a list entry.
+                                ON applies the picked profile through SetProfileOverrides (the same
+                                mechanism Studio's Effects/Laser tab uses), so Live and Studio share one
+                                baseline-laser selection; OFF applies Standard. Re-selecting while lit
+                                applies immediately, the same reason Haze's picker stays live — nothing
+                                samples this once, the engine just restates whatever is authored.
+                            -->
+                            <Border Padding="10,8" Background="{StaticResource AuroraBrush.Surface}"
+                                    BorderBrush="{StaticResource AuroraBrush.Border}" BorderThickness="1" CornerRadius="6">
+                                <StackPanel Spacing="8">
+                                    <Grid ColumnSpacing="8">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Grid.Column="0" Text="Laser" VerticalAlignment="Center"
+                                                   FontSize="12" FontWeight="SemiBold"
+                                                   Foreground="{StaticResource AuroraBrush.Text}" Opacity="0.85"/>
+                                        <Button x:Name="BtnLaser" Grid.Column="1" Width="44" Height="22"
+                                                Style="{StaticResource FixtureChipLockedStyle}"
+                                                Background="Transparent" BorderThickness="0" Padding="0"
+                                                Click="OnLaserToggleClick">
+                                            <Grid Width="44" Height="22">
+                                                <Border x:Name="LaserTrack" Width="44" Height="22" CornerRadius="11" BorderThickness="1"/>
+                                                <Ellipse x:Name="LaserThumb" Width="16" Height="16" Margin="3"
+                                                         VerticalAlignment="Center" HorizontalAlignment="Left"
+                                                         Fill="#FFE6EAF0">
+                                                    <Ellipse.RenderTransform>
+                                                        <TranslateTransform/>
+                                                    </Ellipse.RenderTransform>
+                                                </Ellipse>
+                                            </Grid>
+                                        </Button>
+                                    </Grid>
+                                    <ComboBox x:Name="LaserProfilePicker"
+                                              HorizontalAlignment="Stretch"
+                                              FontSize="11"
+                                              SelectionChanged="OnLaserProfileChanged"/>
+                                </StackPanel>
+                            </Border>
+
+                            <!--
+                                Strobe — the same card shape as UV (toggle + picker), since
+                                StrobeProfile is a real catalog now (2026-09-27). No SelectionChanged
+                                handler: like UV, the engine samples the profile only on the press
+                                that fires the burst, so re-selecting mid-burst would not retroactively
+                                change what is currently flashing — PollStatus locks the picker for as
+                                long as the engine reports Strobe active, same reason UV's does.
+                            -->
+                            <Border Padding="10,8" Background="{StaticResource AuroraBrush.Surface}"
+                                    BorderBrush="{StaticResource AuroraBrush.Border}" BorderThickness="1" CornerRadius="6">
+                                <StackPanel Spacing="8">
+                                    <Grid ColumnSpacing="8">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Grid.Column="0" Text="Strobe" VerticalAlignment="Center"
+                                                   FontSize="12" FontWeight="SemiBold"
+                                                   Foreground="{StaticResource AuroraBrush.Text}" Opacity="0.85"/>
+                                        <Button x:Name="BtnStrobe" Grid.Column="1" Width="44" Height="22"
+                                                Style="{StaticResource FixtureChipLockedStyle}"
+                                                Background="Transparent" BorderThickness="0" Padding="0"
+                                                Click="OnEffectClick" Tag="Strobe">
+                                            <Grid Width="44" Height="22">
+                                                <Border x:Name="StrobeTrack" Width="44" Height="22" CornerRadius="11" BorderThickness="1"/>
+                                                <Ellipse x:Name="StrobeThumb" Width="16" Height="16" Margin="3"
+                                                         VerticalAlignment="Center" HorizontalAlignment="Left"
+                                                         Fill="#FFE6EAF0">
+                                                    <Ellipse.RenderTransform>
+                                                        <TranslateTransform/>
+                                                    </Ellipse.RenderTransform>
+                                                </Ellipse>
+                                            </Grid>
+                                        </Button>
+                                    </Grid>
+                                    <ComboBox x:Name="StrobeProfilePicker"
+                                              HorizontalAlignment="Stretch"
+                                              FontSize="11"/>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+
+                    </StackPanel>
+                </ScrollViewer>
+
+                <!-- ── MUSIC ACTIVITY ── -->
+                <audio:MusicActivityControl
+                    x:Name="MusicActivity"
+                    Grid.Row="1"/>
+
+            </Grid>
+        </common:AuroraPanel>
+
+    </Grid>
+</Page>

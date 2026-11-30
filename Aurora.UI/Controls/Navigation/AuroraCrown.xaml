@@ -1,0 +1,254 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<UserControl
+    x:Class="Aurora.UI.Controls.Navigation.AuroraCrown"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:audio="using:Aurora.UI.Controls.Audio"
+    xmlns:nav="using:Aurora.UI.Controls.Navigation">
+
+    <Grid Height="64" Background="{StaticResource AuroraBrush.Chassis}">
+
+        <!--  ── Bottom horizon line — same level as selection indicator ──  -->
+        <Rectangle
+            Height="1"
+            VerticalAlignment="Bottom"
+            IsHitTestVisible="False">
+            <Rectangle.Fill>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                    <GradientStop Offset="0.00" Color="#A0252D38" />
+                    <GradientStop Offset="0.25" Color="#70252D38" />
+                    <GradientStop Offset="0.40" Color="#18252D38" />
+                    <GradientStop Offset="0.50" Color="#00000000" />
+                    <GradientStop Offset="0.60" Color="#18252D38" />
+                    <GradientStop Offset="0.75" Color="#70252D38" />
+                    <GradientStop Offset="1.00" Color="#A0252D38" />
+                </LinearGradientBrush>
+            </Rectangle.Fill>
+        </Rectangle>
+
+        <!--  ── Content surface ─────────────────────────────────────  -->
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+            <!--  ── Atmosphere layer ────────────────────────────────  -->
+            <!--
+                Aurora identity art — fixed 900px container, centered.
+                Non-interactive. Edge-fade gradient dissolves into chassis.
+            -->
+            <Border
+                Grid.Column="0"
+                Grid.ColumnSpan="3"
+                Width="900"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Stretch"
+                IsHitTestVisible="False">
+                <Grid>
+                    <Image
+                        HorizontalAlignment="Stretch"
+                        VerticalAlignment="Stretch"
+                        IsHitTestVisible="False"
+                        Opacity="0.80"
+                        Source="ms-appx:///Assets/Branding/AuroraTitleBar.png"
+                        Stretch="Fill" />
+                    <Rectangle IsHitTestVisible="False">
+                        <Rectangle.Fill>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                <GradientStop Offset="0.00" Color="#F0030405" />
+                                <GradientStop Offset="0.14" Color="#88030405" />
+                                <GradientStop Offset="0.50" Color="#10030405" />
+                                <GradientStop Offset="0.86" Color="#88030405" />
+                                <GradientStop Offset="1.00" Color="#F0030405" />
+                            </LinearGradientBrush>
+                        </Rectangle.Fill>
+                    </Rectangle>
+                </Grid>
+            </Border>
+
+            <!--  ── Drag surface + watermark ────────────────────────  -->
+            <Grid
+                x:Name="DragSurface"
+                Grid.Column="0"
+                Grid.ColumnSpan="3"
+                Background="Transparent"
+                IsHitTestVisible="True">
+
+                <Image
+                    x:Name="WatermarkImage"
+                    Height="34"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    IsHitTestVisible="False"
+                    Stretch="Uniform" />
+            </Grid>
+
+            <!--  ── Left: Navigation ────────────────────────────────  -->
+            <StackPanel
+                Grid.Column="0"
+                Orientation="Horizontal"
+                Padding="40,0,0,0"
+                Spacing="4">
+
+                <nav:CrownNavButton
+                    x:Name="BtnLive"
+                    Click="NavButton_Click"
+                    Content="LIVE"
+                    Page="Live"
+                    Style="{StaticResource CrownNavButtonStyle}" />
+
+                <nav:CrownNavButton
+                    x:Name="BtnVibes"
+                    Click="NavButton_Click"
+                    Content="VIBES"
+                    Page="Vibes"
+                    Style="{StaticResource CrownNavButtonStyle}" />
+
+                <nav:CrownNavButton
+                    x:Name="BtnStudio"
+                    Click="NavButton_Click"
+                    Content="STUDIO"
+                    Page="Studio"
+                    Style="{StaticResource CrownNavButtonStyle}" />
+
+                <nav:CrownNavButton
+                    x:Name="BtnRig"
+                    Click="NavButton_Click"
+                    Content="RIG"
+                    Page="Rig"
+                    Style="{StaticResource CrownNavButtonStyle}" />
+
+                <nav:CrownNavButton
+                    x:Name="BtnAudio"
+                    Click="NavButton_Click"
+                    Content="AUDIO"
+                    Page="Audio"
+                    Style="{StaticResource CrownNavButtonStyle}" />
+
+            </StackPanel>
+
+            <!--
+                ── Right: status indicators + VU meter + caption space ──
+                Not IsHitTestVisible="False": a Panel with no Background is already click-through
+                in its own empty area, and setting it explicitly here cascades to every descendant
+                — including ones that set IsHitTestVisible="True" themselves, like the DMX
+                indicator — silently killing their hover/tooltip input.
+            -->
+            <StackPanel
+                Grid.Column="2"
+                VerticalAlignment="Center"
+                Orientation="Horizontal">
+
+                <StackPanel
+                    Margin="0,0,28,0"
+                    Orientation="Horizontal"
+                    Spacing="10">
+
+                    <!--
+                        Override badge — one zone, labelled by cause (MANUAL or TUNED), collapsed
+                        when the session is autonomous. Live has no footer, so on that page this is
+                        the only signal that the operator is not seeing the show's own decisions.
+                        Text and visibility are set in code-behind; see UpdateOverrideBadge.
+
+                        Placed first, and this order is load-bearing. The group is right-anchored,
+                        so a growing child pushes its *left*-hand siblings along. With the badge
+                        outermost it expands into empty watermark space and the DMX dot, separator
+                        and VU meter hold still; behind the dot, appearing and disappearing shunted
+                        all three sideways. Collapsed rather than Opacity="0" so the StackPanel's
+                        Spacing leaves no gap when there is nothing to show.
+                    -->
+                    <TextBlock
+                        x:Name="OverrideBadge"
+                        VerticalAlignment="Center"
+                        CharacterSpacing="60"
+                        FontSize="12"
+                        FontWeight="SemiBold"
+                        TextAlignment="Right"
+                        Foreground="{StaticResource AuroraBrush.Warning}"
+                        Text=""
+                        Visibility="Collapsed" />
+
+                    <!--
+                        DMX LED — punchy indicator with radial glow bloom. Named (rather than an
+                        anonymous Grid) so AuroraWindow can register its bounds as a non-client
+                        passthrough region: it is a Grid + Ellipse, not a Control, so it does not
+                        get the automatic drag-region exclusion Button-derived CrownNavButton gets,
+                        and would otherwise sit under the title bar's drag rectangle — swallowing
+                        PointerEntered before the tooltip ever sees it.
+                    -->
+                    <Grid x:Name="DmxIndicatorRegion" VerticalAlignment="Center" IsHitTestVisible="True">
+                        <ToolTipService.ToolTip>
+                            <ToolTip x:Name="DmxToolTip" />
+                        </ToolTipService.ToolTip>
+                        <!--  Glow bloom — larger, soft radial, same color as dot  -->
+                        <Ellipse
+                            x:Name="DmxGlow"
+                            Width="20"
+                            Height="20"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center" />
+                        <!--  LED core  -->
+                        <Ellipse
+                            x:Name="DmxDot"
+                            Width="8"
+                            Height="8"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center" />
+                    </Grid>
+
+                    <!--
+                        Blackout — global safety cutoff, reachable from every page. Same visual
+                        language as the DMX LED (glow bloom + core), made clickable, so it reads as
+                        a sibling of the telemetry it sits next to rather than a different kind of
+                        control. Active/inactive painted in code-behind; see UpdateBlackoutButton.
+
+                        No divider between this and the DMX dot (there used to be one, ahead of the
+                        VU meter): the badge, DMX dot, Blackout, and VU meter now read as one evenly
+                        spaced group — an extra 1px rule plus its own share of Spacing would have
+                        made this gap wider than the other two.
+                    -->
+                    <Button
+                        x:Name="BtnBlackout"
+                        Click="OnBlackoutClick"
+                        Background="Transparent"
+                        BorderThickness="0"
+                        Padding="0"
+                        VerticalAlignment="Center">
+                        <ToolTipService.ToolTip>
+                            <ToolTip x:Name="BlackoutToolTip" />
+                        </ToolTipService.ToolTip>
+                        <Grid Width="20" Height="20">
+                            <Ellipse
+                                x:Name="BlackoutGlow"
+                                Width="20"
+                                Height="20"
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center" />
+                            <Path
+                                x:Name="BlackoutIcon"
+                                Width="11"
+                                Height="11"
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center"
+                                Stretch="Uniform"
+                                StrokeThickness="1.6"
+                                StrokeStartLineCap="Round"
+                                StrokeEndLineCap="Round"
+                                Data="M6,1 L6,6 M9.18,3.32 A4.5,4.5 0 1 1 2.82,3.32" />
+                        </Grid>
+                    </Button>
+
+                    <audio:TitleBarVuMeter x:Name="VuMeter" />
+
+                </StackPanel>
+
+                <Border x:Name="CaptionButtonSpace" Background="Transparent" />
+
+            </StackPanel>
+
+        </Grid>
+
+    </Grid>
+</UserControl>

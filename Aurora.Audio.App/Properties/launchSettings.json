@@ -1,0 +1,10 @@
+{
+  "profiles": {
+    "Aurora.Audio.App": {
+      "commandName": "Project",
+      "environmentVariables": {
+        "DOTNET_ENVIRONMENT": "Development"
+      }
+    }
+  }
+}

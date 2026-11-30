@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<UserControl
+    x:Class="Aurora.UI.Controls.Rig.ChannelsEditor"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Padding="16,4,16,16" Spacing="4">
+            <TextBlock
+                x:Name="LiveLabel"
+                Text="Live · tracking Aurora output"
+                FontSize="10"
+                Opacity="0.6"
+                Foreground="{StaticResource AuroraBrush.TextMuted}"
+                Margin="0,0,0,10"/>
+
+            <!--  "Global" section label — Pixel Bar and Spider only. The rows below it are the fixture-wide
+                  channels (master, strobe, and a Spider's two tilts), which stay in ChannelRows; every other
+                  channel of those two fixtures is reached through ElementSection or Advanced. For Wash and
+                  Spot, which have no such grouping, the label is collapsed and ChannelRows holds every row.  -->
+            <TextBlock
+                x:Name="GlobalHeader"
+                Text="GLOBAL"
+                FontSize="9"
+                FontWeight="SemiBold"
+                CharacterSpacing="120"
+                Foreground="{StaticResource AuroraBrush.TextMuted}"
+                Margin="0,0,0,4"
+                Visibility="Collapsed"/>
+
+            <!--  Channel rows built in code — see BuildRows and PlaceRows. Names, ranges, and which rows are
+                  visible come from the selected fixture's registered profile at runtime (BindProfile).  -->
+            <StackPanel x:Name="ChannelRows" Spacing="10"/>
+
+            <!--  Zones / lenses — Pixel Bar and Spider only. The selector (built in code, see
+                  BuildElementSection) mirrors the physical fixture; the emitter sliders edit the selection.  -->
+            <StackPanel x:Name="ElementSection" Spacing="10" Margin="0,12,0,0" Visibility="Collapsed">
+                <TextBlock
+                    x:Name="ElementHeader"
+                    FontSize="9" FontWeight="SemiBold" CharacterSpacing="120"
+                    Foreground="{StaticResource AuroraBrush.TextMuted}"/>
+                <ContentPresenter x:Name="SelectorHost"/>
+                <TextBlock
+                    x:Name="EmitterHeader"
+                    FontSize="9" FontWeight="SemiBold" CharacterSpacing="120"
+                    Foreground="{StaticResource AuroraBrush.TextMuted}"
+                    Margin="0,6,0,0"/>
+                <ContentPresenter x:Name="EmitterHost"/>
+            </StackPanel>
+
+            <!--  Advanced — every raw DMX channel of the fixture, kept for diagnostics but closed by default.
+                  Holds the remaining flat rows for a Pixel Bar and the Arm A / Arm B grids for a Spider.
+                  Hidden for Wash and Spot, whose rows are all in ChannelRows already.  -->
+            <Expander
+                x:Name="AdvancedExpander"
+                Margin="0,12,0,0"
+                IsExpanded="False"
+                HorizontalAlignment="Stretch"
+                HorizontalContentAlignment="Stretch"
+                Visibility="Collapsed">
+                <Expander.Header>
+                    <TextBlock
+                        x:Name="AdvancedHeader"
+                        FontSize="10" FontWeight="SemiBold" CharacterSpacing="40"
+                        Foreground="{StaticResource AuroraBrush.Text}"
+                        VerticalAlignment="Center"/>
+                </Expander.Header>
+                <StackPanel Spacing="10">
+                    <StackPanel x:Name="AdvancedRows" Spacing="10"/>
+                    <StackPanel x:Name="ArmSections" Spacing="10" Visibility="Collapsed"/>
+                </StackPanel>
+            </Expander>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

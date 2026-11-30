@@ -1,0 +1,286 @@
+<?xml version="1.0" encoding="utf-8"?>
+<UserControl
+    x:Class="Aurora.UI.Controls.Rig.BeamEditor"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Padding="14,12,14,16" Spacing="0">
+
+            <!-- ═══════════════════════════════════════════════════════ -->
+            <!-- Color picker — HSV Value bar acts as master dimmer     -->
+            <!-- ═══════════════════════════════════════════════════════ -->
+            <TextBlock
+                Text="COLOR"
+                FontSize="9" FontWeight="SemiBold" CharacterSpacing="120"
+                Foreground="{StaticResource AuroraBrush.TextMuted}"
+                Margin="0,0,0,8"/>
+
+            <ColorPicker
+                x:Name="ColorPickerControl"
+                ColorSpectrumShape="Box"
+                IsAlphaEnabled="False"
+                IsAlphaSliderVisible="False"
+                IsAlphaTextInputVisible="False"
+                IsHexInputVisible="True"
+                IsColorPreviewVisible="True"
+                IsColorSliderVisible="True"
+                IsMoreButtonVisible="False"
+                Margin="0,0,0,4"
+                ColorChanged="OnColorPickerChanged"/>
+
+            <TextBlock
+                x:Name="LiveColorLabel"
+                Text="Live · tracking Aurora output"
+                FontSize="10"
+                Foreground="{StaticResource AuroraBrush.TextMuted}"
+                Opacity="0.6"
+                Margin="0,0,0,4"/>
+
+            <!-- Shown whenever a manually-configured (Channels tab) emitter combination with
+                 nonzero Lime (Spot) or Lime/Amber (Wash) is in effect — this swatch cannot
+                 represent the true multi-emitter mix, so its RGB is only ever an approximation
+                 then. -->
+            <TextBlock
+                x:Name="EmitterApproxBadge"
+                Text="⚠ Approximate — manually configured emitters in effect, not representable in this swatch"
+                FontSize="9"
+                Foreground="{StaticResource AuroraBrush.Focus}"
+                Visibility="Collapsed"
+                TextWrapping="Wrap"
+                Margin="0,0,0,16"/>
+
+            <!-- ═══════════════════════════════════════════════════════ -->
+            <!-- Wash master channels — CH7 UV and CH8 Strobe are       -->
+            <!-- independent hardware bytes. CH1 Dimmer has no slider   -->
+            <!-- of its own here — it's synced to the color picker's    -->
+            <!-- own HSV Value axis instead (OnColorPickerChanged/       -->
+            <!-- OnMasterChannelChanged in the code-behind), the same   -->
+            <!-- way Spot/Spider fold Value into Color directly, so     -->
+            <!-- Wash doesn't carry a second, redundant brightness      -->
+            <!-- control. Visible for Wash selection only.               -->
+            <!-- ═══════════════════════════════════════════════════════ -->
+            <StackPanel x:Name="WashMasterSection" Visibility="Collapsed" Margin="0,0,0,16">
+                <TextBlock
+                    Text="MASTER"
+                    FontSize="9" FontWeight="SemiBold" CharacterSpacing="120"
+                    Foreground="{StaticResource AuroraBrush.TextMuted}"
+                    Margin="0,0,0,8"/>
+
+                <Grid ColumnSpacing="8" Margin="0,0,0,6">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="56"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="36"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Grid.Column="0" Text="UV" FontSize="10"
+                               Foreground="{StaticResource AuroraBrush.TextMuted}"
+                               VerticalAlignment="Center"/>
+                    <Slider x:Name="UvSlider" Grid.Column="1" Minimum="0" Maximum="100" Value="0"
+                            StepFrequency="1" VerticalAlignment="Center"
+                            ValueChanged="OnMasterChannelChanged"/>
+                    <TextBlock x:Name="UvValueLabel" Grid.Column="2" Text="0%" FontSize="10"
+                               Foreground="{StaticResource AuroraBrush.TextMuted}"
+                               VerticalAlignment="Center" TextAlignment="Right"/>
+                </Grid>
+
+                <!-- CH8 "Total stroboscopic" is a rate, not an intensity — slow to fast, not off to
+                     bright (Specs.Reference/Fixtures/Betopper-LPC1218-Extraction.md). Labeled "Rate" rather
+                     than reusing the Dimmer/UV row's plain name for that reason. -->
+                <Grid ColumnSpacing="8">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="56"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="36"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Grid.Column="0" Text="Strobe" FontSize="10"
+                               Foreground="{StaticResource AuroraBrush.TextMuted}"
+                               VerticalAlignment="Center"/>
+                    <Slider x:Name="StrobeSlider" Grid.Column="1" Minimum="0" Maximum="100" Value="0"
+                            StepFrequency="1" VerticalAlignment="Center"
+                            ValueChanged="OnMasterChannelChanged"/>
+                    <TextBlock x:Name="StrobeValueLabel" Grid.Column="2" Text="0%" FontSize="10"
+                               Foreground="{StaticResource AuroraBrush.TextMuted}"
+                               VerticalAlignment="Center" TextAlignment="Right"/>
+                </Grid>
+            </StackPanel>
+
+            <!-- ═══════════════════════════════════════════════════════ -->
+            <!-- DMX Color Output — read-only. The actual 0-255 emitter -->
+            <!-- bytes Aurora is driving: the exact raw-passthrough     -->
+            <!-- bytes when one is in effect (see _rawPassthrough),     -->
+            <!-- otherwise the same ColorMath decomposition             -->
+            <!-- WashRenderer itself runs — never an independent        -->
+            <!-- calculation. No sliders or inputs: nothing here is     -->
+            <!-- editable, see the Channels tab for that. Visible for   -->
+            <!-- Wash selection only.                                   -->
+            <!-- ═══════════════════════════════════════════════════════ -->
+            <StackPanel x:Name="EmitterOutputSection" Visibility="Collapsed" Margin="0,0,0,16">
+                <TextBlock
+                    Text="DMX COLOR OUTPUT · READ-ONLY"
+                    FontSize="9" FontWeight="SemiBold" CharacterSpacing="60"
+                    Foreground="{StaticResource AuroraBrush.TextMuted}"
+                    Margin="0,0,0,8"/>
+                <Grid ColumnSpacing="4">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel Grid.Column="0" Spacing="2" HorizontalAlignment="Center">
+                        <TextBlock Text="R" FontSize="9" Foreground="{StaticResource AuroraBrush.TextMuted}" HorizontalAlignment="Center"/>
+                        <TextBlock x:Name="EmitterRValueLabel" Text="0" FontSize="13" FontWeight="SemiBold"
+                                   Foreground="{StaticResource AuroraBrush.Text}" HorizontalAlignment="Center"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Spacing="2" HorizontalAlignment="Center">
+                        <TextBlock Text="G" FontSize="9" Foreground="{StaticResource AuroraBrush.TextMuted}" HorizontalAlignment="Center"/>
+                        <TextBlock x:Name="EmitterGValueLabel" Text="0" FontSize="13" FontWeight="SemiBold"
+                                   Foreground="{StaticResource AuroraBrush.Text}" HorizontalAlignment="Center"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="2" Spacing="2" HorizontalAlignment="Center">
+                        <TextBlock Text="B" FontSize="9" Foreground="{StaticResource AuroraBrush.TextMuted}" HorizontalAlignment="Center"/>
+                        <TextBlock x:Name="EmitterBValueLabel" Text="0" FontSize="13" FontWeight="SemiBold"
+                                   Foreground="{StaticResource AuroraBrush.Text}" HorizontalAlignment="Center"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="3" Spacing="2" HorizontalAlignment="Center">
+                        <TextBlock Text="Lime" FontSize="9" Foreground="{StaticResource AuroraBrush.TextMuted}" HorizontalAlignment="Center"/>
+                        <TextBlock x:Name="EmitterLimeValueLabel" Text="0" FontSize="13" FontWeight="SemiBold"
+                                   Foreground="{StaticResource AuroraBrush.Text}" HorizontalAlignment="Center"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="4" Spacing="2" HorizontalAlignment="Center">
+                        <TextBlock Text="Amber" FontSize="9" Foreground="{StaticResource AuroraBrush.TextMuted}" HorizontalAlignment="Center"/>
+                        <TextBlock x:Name="EmitterAmberValueLabel" Text="0" FontSize="13" FontWeight="SemiBold"
+                                   Foreground="{StaticResource AuroraBrush.Text}" HorizontalAlignment="Center"/>
+                    </StackPanel>
+                </Grid>
+            </StackPanel>
+
+            <!-- ═══════════════════════════════════════════════════════ -->
+            <!-- DMX Color Output — read-only, same idea as the Wash    -->
+            <!-- section above but four values (R/G/B/Lime — the Spot   -->
+            <!-- has no Amber emitter). Visible for Spot selection only. -->
+            <!-- ═══════════════════════════════════════════════════════ -->
+            <StackPanel x:Name="SpotEmitterOutputSection" Visibility="Collapsed" Margin="0,0,0,16">
+                <TextBlock
+                    Text="DMX COLOR OUTPUT · READ-ONLY"
+                    FontSize="9" FontWeight="SemiBold" CharacterSpacing="60"
+                    Foreground="{StaticResource AuroraBrush.TextMuted}"
+                    Margin="0,0,0,8"/>
+                <Grid ColumnSpacing="4">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel Grid.Column="0" Spacing="2" HorizontalAlignment="Center">
+                        <TextBlock Text="R" FontSize="9" Foreground="{StaticResource AuroraBrush.TextMuted}" HorizontalAlignment="Center"/>
+                        <TextBlock x:Name="SpotEmitterRValueLabel" Text="0" FontSize="13" FontWeight="SemiBold"
+                                   Foreground="{StaticResource AuroraBrush.Text}" HorizontalAlignment="Center"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Spacing="2" HorizontalAlignment="Center">
+                        <TextBlock Text="G" FontSize="9" Foreground="{StaticResource AuroraBrush.TextMuted}" HorizontalAlignment="Center"/>
+                        <TextBlock x:Name="SpotEmitterGValueLabel" Text="0" FontSize="13" FontWeight="SemiBold"
+                                   Foreground="{StaticResource AuroraBrush.Text}" HorizontalAlignment="Center"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="2" Spacing="2" HorizontalAlignment="Center">
+                        <TextBlock Text="B" FontSize="9" Foreground="{StaticResource AuroraBrush.TextMuted}" HorizontalAlignment="Center"/>
+                        <TextBlock x:Name="SpotEmitterBValueLabel" Text="0" FontSize="13" FontWeight="SemiBold"
+                                   Foreground="{StaticResource AuroraBrush.Text}" HorizontalAlignment="Center"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="3" Spacing="2" HorizontalAlignment="Center">
+                        <TextBlock Text="Lime" FontSize="9" Foreground="{StaticResource AuroraBrush.TextMuted}" HorizontalAlignment="Center"/>
+                        <TextBlock x:Name="SpotEmitterLimeValueLabel" Text="0" FontSize="13" FontWeight="SemiBold"
+                                   Foreground="{StaticResource AuroraBrush.Text}" HorizontalAlignment="Center"/>
+                    </StackPanel>
+                </Grid>
+            </StackPanel>
+
+            <!-- ═══════════════════════════════════════════════════════ -->
+            <!-- DMX Color Output — read-only, six values for the pixel -->
+            <!-- bar's targeted pixel (R/G/B/W/A/UV). Visible for Pixel -->
+            <!-- Bar selection only.                                    -->
+            <!-- ═══════════════════════════════════════════════════════ -->
+            <StackPanel x:Name="PixelBarEmitterOutputSection" Visibility="Collapsed" Margin="0,0,0,16">
+                <TextBlock
+                    x:Name="PixelBarEmitterTitle"
+                    Text="DMX COLOR OUTPUT · READ-ONLY"
+                    FontSize="9" FontWeight="SemiBold" CharacterSpacing="60"
+                    Foreground="{StaticResource AuroraBrush.TextMuted}"
+                    Margin="0,0,0,8"/>
+                <Grid ColumnSpacing="4">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel Grid.Column="0" Spacing="2" HorizontalAlignment="Center">
+                        <TextBlock Text="R" FontSize="9" Foreground="{StaticResource AuroraBrush.TextMuted}" HorizontalAlignment="Center"/>
+                        <TextBlock x:Name="PixelBarRValueLabel" Text="0" FontSize="13" FontWeight="SemiBold"
+                                   Foreground="{StaticResource AuroraBrush.Text}" HorizontalAlignment="Center"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Spacing="2" HorizontalAlignment="Center">
+                        <TextBlock Text="G" FontSize="9" Foreground="{StaticResource AuroraBrush.TextMuted}" HorizontalAlignment="Center"/>
+                        <TextBlock x:Name="PixelBarGValueLabel" Text="0" FontSize="13" FontWeight="SemiBold"
+                                   Foreground="{StaticResource AuroraBrush.Text}" HorizontalAlignment="Center"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="2" Spacing="2" HorizontalAlignment="Center">
+                        <TextBlock Text="B" FontSize="9" Foreground="{StaticResource AuroraBrush.TextMuted}" HorizontalAlignment="Center"/>
+                        <TextBlock x:Name="PixelBarBValueLabel" Text="0" FontSize="13" FontWeight="SemiBold"
+                                   Foreground="{StaticResource AuroraBrush.Text}" HorizontalAlignment="Center"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="3" Spacing="2" HorizontalAlignment="Center">
+                        <TextBlock Text="W" FontSize="9" Foreground="{StaticResource AuroraBrush.TextMuted}" HorizontalAlignment="Center"/>
+                        <TextBlock x:Name="PixelBarWValueLabel" Text="0" FontSize="13" FontWeight="SemiBold"
+                                   Foreground="{StaticResource AuroraBrush.Text}" HorizontalAlignment="Center"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="4" Spacing="2" HorizontalAlignment="Center">
+                        <TextBlock Text="Amber" FontSize="9" Foreground="{StaticResource AuroraBrush.TextMuted}" HorizontalAlignment="Center"/>
+                        <TextBlock x:Name="PixelBarAmberValueLabel" Text="0" FontSize="13" FontWeight="SemiBold"
+                                   Foreground="{StaticResource AuroraBrush.Text}" HorizontalAlignment="Center"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="5" Spacing="2" HorizontalAlignment="Center">
+                        <TextBlock Text="UV" FontSize="9" Foreground="{StaticResource AuroraBrush.TextMuted}" HorizontalAlignment="Center"/>
+                        <TextBlock x:Name="PixelBarUvValueLabel" Text="0" FontSize="13" FontWeight="SemiBold"
+                                   Foreground="{StaticResource AuroraBrush.Text}" HorizontalAlignment="Center"/>
+                    </StackPanel>
+                </Grid>
+            </StackPanel>
+
+            <!-- ═══════════════════════════════════════════════════════ -->
+            <!-- Spider lens selector — visible for Spider selection    -->
+            <!-- (also the pixel selector for the Pixel Bar)            -->
+            <!-- ═══════════════════════════════════════════════════════ -->
+            <StackPanel x:Name="LensSelectorSection" Visibility="Collapsed" Margin="0,0,0,12">
+                <TextBlock
+                    x:Name="LensSectionTitle"
+                    Text="LENS"
+                    FontSize="9" FontWeight="SemiBold" CharacterSpacing="120"
+                    Foreground="{StaticResource AuroraBrush.TextMuted}"
+                    Margin="0,0,0,8"/>
+                <StackPanel Orientation="Horizontal" Spacing="4" x:Name="LensChipRow"/>
+            </StackPanel>
+
+            <!-- ═══════════════════════════════════════════════════════ -->
+            <!-- Spider tilt sliders — visible for Spider selection     -->
+            <!-- ═══════════════════════════════════════════════════════ -->
+            <StackPanel x:Name="TiltSection" Visibility="Collapsed">
+                <TextBlock
+                    Text="TILT"
+                    FontSize="9" FontWeight="SemiBold" CharacterSpacing="120"
+                    Foreground="{StaticResource AuroraBrush.TextMuted}"
+                    Margin="0,0,0,8"/>
+                <StackPanel x:Name="TiltSliders" Spacing="6"/>
+            </StackPanel>
+
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

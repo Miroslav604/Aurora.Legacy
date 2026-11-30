@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<UserControl
+    x:Class="Aurora.UI.Controls.Show.HueWheelControl"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <Grid x:Name="RootGrid" Width="200" Height="200">
+
+        <!-- Procedurally rendered hue donut -->
+        <Image
+            x:Name="WheelImage"
+            Stretch="None"
+            HorizontalAlignment="Center"
+            VerticalAlignment="Center"/>
+
+        <!-- Future primary position arrowheads — drawn outside the donut ring -->
+        <Canvas x:Name="FutureCanvas" Width="200" Height="200"/>
+
+        <!-- Primary indicator triangle — centered, rotates to point at Primary hue -->
+        <Canvas Width="200" Height="200">
+            <Polygon
+                x:Name="PrimaryIndicator"
+                Points="0,-16 -6,0 6,0"
+                Fill="#E6FFFFFF"
+                Opacity="0.85"
+                Canvas.Left="100"
+                Canvas.Top="100">
+                <Polygon.RenderTransform>
+                    <RotateTransform x:Name="PrimaryIndicatorRotation" CenterX="0" CenterY="0" Angle="0"/>
+                </Polygon.RenderTransform>
+            </Polygon>
+        </Canvas>
+
+        <!-- Current palette markers on the donut ring -->
+        <Canvas x:Name="MarkerCanvas" Width="200" Height="200">
+            <!-- Primary marker — large filled circle, thick white border -->
+            <Ellipse x:Name="PrimaryMarker" Width="18" Height="18" StrokeThickness="3" Stroke="#FFFFFF">
+                <Ellipse.Fill>
+                    <SolidColorBrush x:Name="PrimaryMarkerBrush" Color="#FF0000"/>
+                </Ellipse.Fill>
+            </Ellipse>
+            <!-- Secondary marker — medium circle -->
+            <Ellipse x:Name="SecondaryMarker" Width="14" Height="14" StrokeThickness="2" Stroke="#CCFFFFFF">
+                <Ellipse.Fill>
+                    <SolidColorBrush x:Name="SecondaryMarkerBrush" Color="#00FF00"/>
+                </Ellipse.Fill>
+            </Ellipse>
+            <!-- Accent marker — small circle -->
+            <Ellipse x:Name="AccentMarker" Width="12" Height="12" StrokeThickness="2" Stroke="#99FFFFFF">
+                <Ellipse.Fill>
+                    <SolidColorBrush x:Name="AccentMarkerBrush" Color="#0000FF"/>
+                </Ellipse.Fill>
+            </Ellipse>
+        </Canvas>
+
+    </Grid>
+</UserControl>

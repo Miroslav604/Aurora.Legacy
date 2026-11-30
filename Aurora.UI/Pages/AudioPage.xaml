@@ -1,0 +1,400 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="Aurora.UI.Pages.AudioPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:audio="using:Aurora.UI.Controls.Audio"
+    xmlns:common="using:Aurora.UI.Controls.Common">
+
+    <Grid Background="{StaticResource AuroraBrush.Chassis}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*"/>   <!-- TOP — Energy -->
+            <RowDefinition Height="*"/>   <!-- BOTTOM — Rhythm -->
+        </Grid.RowDefinitions>
+
+        <!-- ═══════════════════════════════════════════════════════════
+             TOP HALF — Energy
+             ═══════════════════════════════════════════════════════════ -->
+        <Grid Grid.Row="0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="7*"/>
+                <ColumnDefinition Width="3*" MinWidth="200"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- Energy canvas -->
+            <audio:EnergyActivityControl x:Name="EnergyCanvas" Grid.Column="0"/>
+
+            <!-- Energy panel -->
+            <common:AuroraPanel
+                Grid.Column="1"
+                NavigationLabel="Energy">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Spacing="14" Padding="14">
+
+                        <!-- 1. Live energy circle with bezel -->
+                        <Grid Width="160" Height="160" HorizontalAlignment="Center" Margin="0,8,0,8">
+                            <!-- Outer glow — fill assigned entirely from code each tick -->
+                            <Ellipse x:Name="EnergyBezelGlow" Width="160" Height="160"/>
+                            <!-- Bezel ring — dark metallic outer ring -->
+                            <Ellipse Width="148" Height="148"
+                                     HorizontalAlignment="Center" VerticalAlignment="Center">
+                                <Ellipse.Fill>
+                                    <RadialGradientBrush>
+                                        <GradientStop Offset="0.0" Color="#1C2230"/>
+                                        <GradientStop Offset="0.75" Color="#141820"/>
+                                        <GradientStop Offset="1.0" Color="#0A0C10"/>
+                                    </RadialGradientBrush>
+                                </Ellipse.Fill>
+                            </Ellipse>
+                            <!-- Bezel highlight ring -->
+                            <Ellipse Width="148" Height="148" Stroke="#2A3040" StrokeThickness="2"
+                                     Fill="Transparent"
+                                     HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            <!-- Inner dark well -->
+                            <Ellipse Width="120" Height="120"
+                                     HorizontalAlignment="Center" VerticalAlignment="Center">
+                                <Ellipse.Fill><SolidColorBrush Color="#06080C"/></Ellipse.Fill>
+                            </Ellipse>
+                            <!-- Energy glow fill — brush assigned from code each tick -->
+                            <Ellipse x:Name="EnergyCircle" Width="120" Height="120" Opacity="0"
+                                     HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            <!-- Inner lens rim -->
+                            <Ellipse Width="120" Height="120" Stroke="#1A2030" StrokeThickness="1"
+                                     Fill="Transparent"
+                                     HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Grid>
+
+                        <!-- 2. Range preview bar -->
+                        <StackPanel Spacing="4">
+                            <TextBlock x:Name="RangeLabel" Text="Range: — – —"
+                                FontSize="10"
+                                Foreground="{StaticResource AuroraBrush.TextMuted}" Opacity="0.6"
+                                HorizontalAlignment="Center"/>
+                            <!-- Track: full [0..1] range -->
+                            <Grid Height="10" CornerRadius="5">
+                                <Border x:Name="RangeTrack" Height="10" CornerRadius="5"
+                                        Background="{StaticResource AuroraBrush.Surface}"
+                                        SizeChanged="OnRangeTrackSizeChanged"/>
+                                <!-- Active range highlight -->
+                                <Border x:Name="RangeHighlight" Height="10" CornerRadius="5"
+                                        HorizontalAlignment="Left" Width="0" Margin="0"
+                                        Background="#3A9B2FD4"/>
+                                <!-- Live cursor -->
+                                <Border x:Name="RangeCursor" Width="3" Height="10" CornerRadius="1"
+                                        HorizontalAlignment="Left" Margin="0"
+                                        Background="#00D4EE"/>
+                            </Grid>
+                            <Grid>
+                                <TextBlock Text="0.0" FontSize="9"
+                                    Foreground="{StaticResource AuroraBrush.TextMuted}" Opacity="0.35"/>
+                                <TextBlock Text="1.0" FontSize="9"
+                                    Foreground="{StaticResource AuroraBrush.TextMuted}" Opacity="0.35"
+                                    HorizontalAlignment="Right"/>
+                            </Grid>
+                        </StackPanel>
+
+                        <!-- 3. Source selector -->
+                        <StackPanel Spacing="6">
+                            <TextBlock Text="Source"
+                                FontSize="11" Foreground="{StaticResource AuroraBrush.TextMuted}" Opacity="0.7"/>
+                            <StackPanel Orientation="Horizontal" Spacing="4">
+                                <Button x:Name="ChipSourceOverall" Content="Overall" Tag="Overall"
+                                    FontSize="10" Padding="10,4" CornerRadius="4"
+                                    Click="OnSourceChipClick" UseSystemFocusVisuals="False"/>
+                                <Button x:Name="ChipSourceBass" Content="Δ Delta" Tag="Delta"
+                                    FontSize="10" Padding="10,4" CornerRadius="4"
+                                    Click="OnSourceChipClick" UseSystemFocusVisuals="False"/>
+                            </StackPanel>
+                        </StackPanel>
+
+                        <!-- 4a. Overall sliders (Centre + Amplitude) -->
+                        <StackPanel x:Name="OverallSliders" Spacing="8">
+                            <Grid ColumnSpacing="8">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0" Spacing="4">
+                                    <TextBlock Text="Centre" FontSize="11"
+                                        Foreground="{StaticResource AuroraBrush.TextMuted}" Opacity="0.6"/>
+                                    <Slider x:Name="SliderCentre" Minimum="0" Maximum="1" Value="0.6"
+                                        StepFrequency="0.05" ValueChanged="OnOverallSliderChanged"/>
+                                    <TextBlock x:Name="CentreVal" Text="0.60"
+                                        FontSize="11"
+                                        Foreground="{StaticResource AuroraBrush.Text}" Opacity="0.75"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="1" Spacing="4">
+                                    <TextBlock Text="Amplitude" FontSize="11"
+                                        Foreground="{StaticResource AuroraBrush.TextMuted}" Opacity="0.6"/>
+                                    <Slider x:Name="SliderAmplitude" Minimum="0" Maximum="0.5" Value="0.2"
+                                        StepFrequency="0.05" ValueChanged="OnOverallSliderChanged"/>
+                                    <TextBlock x:Name="AmplitudeVal" Text="0.20"
+                                        FontSize="11"
+                                        Foreground="{StaticResource AuroraBrush.Text}" Opacity="0.75"/>
+                                </StackPanel>
+                            </Grid>
+                        </StackPanel>
+
+                        <!-- 4b. Delta sliders (Floor + Factor) — hidden when Overall selected -->
+                        <StackPanel x:Name="DeltaSliders" Spacing="8" Visibility="Collapsed">
+                            <Grid ColumnSpacing="8">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0" Spacing="4">
+                                    <TextBlock Text="Floor" FontSize="11"
+                                        Foreground="{StaticResource AuroraBrush.TextMuted}" Opacity="0.6"/>
+                                    <Slider x:Name="SliderFloor" Minimum="0" Maximum="1" Value="0.5"
+                                        StepFrequency="0.05" ValueChanged="OnDeltaSliderChanged"/>
+                                    <TextBlock x:Name="FloorVal" Text="0.50"
+                                        FontSize="11"
+                                        Foreground="{StaticResource AuroraBrush.Text}" Opacity="0.75"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="1" Spacing="4">
+                                    <TextBlock Text="Factor" FontSize="11"
+                                        Foreground="{StaticResource AuroraBrush.TextMuted}" Opacity="0.6"/>
+                                    <Slider x:Name="SliderFactor" Minimum="0" Maximum="1" Value="0.4"
+                                        StepFrequency="0.05" ValueChanged="OnDeltaSliderChanged"/>
+                                    <TextBlock x:Name="FactorVal" Text="0.40"
+                                        FontSize="11"
+                                        Foreground="{StaticResource AuroraBrush.Text}" Opacity="0.75"/>
+                                </StackPanel>
+                            </Grid>
+                        </StackPanel>
+
+                        <!-- Live readout -->
+                        <StackPanel Spacing="4">
+                            <TextBlock Text="Level"
+                                FontSize="11" Foreground="{StaticResource AuroraBrush.TextMuted}" Opacity="0.7"/>
+                            <Border x:Name="EnergyLevelTrack" Height="6" CornerRadius="3"
+                                    Background="{StaticResource AuroraBrush.Surface}">
+                                <Border x:Name="EnergyLevelFill" Height="6" CornerRadius="3"
+                                        HorizontalAlignment="Left" Width="0"
+                                        Background="#9B2FD4"/>
+                            </Border>
+                            <TextBlock x:Name="EnergyLevelValue" Text="0.000"
+                                FontSize="10"
+                                Foreground="{StaticResource AuroraBrush.TextMuted}" Opacity="0.6"/>
+                        </StackPanel>
+
+                    </StackPanel>
+                </ScrollViewer>
+            </common:AuroraPanel>
+        </Grid>
+
+        <!-- ═══════════════════════════════════════════════════════════
+             BOTTOM HALF — Rhythm
+             ═══════════════════════════════════════════════════════════ -->
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="7*"/>
+                <ColumnDefinition Width="3*" MinWidth="200"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- Rhythm terrain -->
+            <audio:MusicActivityControl x:Name="TerrainLarge" Grid.Column="0"/>
+
+            <!-- Rhythm panel -->
+            <common:AuroraPanel
+                Grid.Column="1"
+                NavigationLabel="Rhythm"
+                ShowTopBorder="True">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Spacing="14" Padding="14">
+
+                        <!-- 4 virtual chase fixtures — 84×84 each -->
+                        <StackPanel Orientation="Horizontal" Spacing="10"
+                                    HorizontalAlignment="Center" Margin="0,4,0,4">
+                            <Grid Width="84" Height="84">
+                                <Ellipse x:Name="ChaseGlow0" Width="84" Height="84"/>
+                                <Ellipse Width="76" Height="76" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                    <Ellipse.Fill><RadialGradientBrush><GradientStop Offset="0.0" Color="#1C2230"/><GradientStop Offset="0.75" Color="#141820"/><GradientStop Offset="1.0" Color="#0A0C10"/></RadialGradientBrush></Ellipse.Fill>
+                                </Ellipse>
+                                <Ellipse Width="76" Height="76" Stroke="#2A3040" StrokeThickness="2" Fill="Transparent" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                <Ellipse Width="60" Height="60" HorizontalAlignment="Center" VerticalAlignment="Center"><Ellipse.Fill><SolidColorBrush Color="#06080C"/></Ellipse.Fill></Ellipse>
+                                <Ellipse x:Name="ChaseCircle0" Width="60" Height="60" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                <Ellipse Width="60" Height="60" Stroke="#1A2030" StrokeThickness="1" Fill="Transparent" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Grid>
+                            <Grid Width="84" Height="84">
+                                <Ellipse x:Name="ChaseGlow1" Width="84" Height="84"/>
+                                <Ellipse Width="76" Height="76" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                    <Ellipse.Fill><RadialGradientBrush><GradientStop Offset="0.0" Color="#1C2230"/><GradientStop Offset="0.75" Color="#141820"/><GradientStop Offset="1.0" Color="#0A0C10"/></RadialGradientBrush></Ellipse.Fill>
+                                </Ellipse>
+                                <Ellipse Width="76" Height="76" Stroke="#2A3040" StrokeThickness="2" Fill="Transparent" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                <Ellipse Width="60" Height="60" HorizontalAlignment="Center" VerticalAlignment="Center"><Ellipse.Fill><SolidColorBrush Color="#06080C"/></Ellipse.Fill></Ellipse>
+                                <Ellipse x:Name="ChaseCircle1" Width="60" Height="60" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                <Ellipse Width="60" Height="60" Stroke="#1A2030" StrokeThickness="1" Fill="Transparent" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Grid>
+                            <Grid Width="84" Height="84">
+                                <Ellipse x:Name="ChaseGlow2" Width="84" Height="84"/>
+                                <Ellipse Width="76" Height="76" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                    <Ellipse.Fill><RadialGradientBrush><GradientStop Offset="0.0" Color="#1C2230"/><GradientStop Offset="0.75" Color="#141820"/><GradientStop Offset="1.0" Color="#0A0C10"/></RadialGradientBrush></Ellipse.Fill>
+                                </Ellipse>
+                                <Ellipse Width="76" Height="76" Stroke="#2A3040" StrokeThickness="2" Fill="Transparent" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                <Ellipse Width="60" Height="60" HorizontalAlignment="Center" VerticalAlignment="Center"><Ellipse.Fill><SolidColorBrush Color="#06080C"/></Ellipse.Fill></Ellipse>
+                                <Ellipse x:Name="ChaseCircle2" Width="60" Height="60" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                <Ellipse Width="60" Height="60" Stroke="#1A2030" StrokeThickness="1" Fill="Transparent" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Grid>
+                            <Grid Width="84" Height="84">
+                                <Ellipse x:Name="ChaseGlow3" Width="84" Height="84"/>
+                                <Ellipse Width="76" Height="76" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                    <Ellipse.Fill><RadialGradientBrush><GradientStop Offset="0.0" Color="#1C2230"/><GradientStop Offset="0.75" Color="#141820"/><GradientStop Offset="1.0" Color="#0A0C10"/></RadialGradientBrush></Ellipse.Fill>
+                                </Ellipse>
+                                <Ellipse Width="76" Height="76" Stroke="#2A3040" StrokeThickness="2" Fill="Transparent" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                <Ellipse Width="60" Height="60" HorizontalAlignment="Center" VerticalAlignment="Center"><Ellipse.Fill><SolidColorBrush Color="#06080C"/></Ellipse.Fill></Ellipse>
+                                <Ellipse x:Name="ChaseCircle3" Width="60" Height="60" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                <Ellipse Width="60" Height="60" Stroke="#1A2030" StrokeThickness="1" Fill="Transparent" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Grid>
+                        </StackPanel>
+
+                        <!-- Pattern selector -->
+                        <StackPanel Spacing="6">
+                            <TextBlock Text="Pattern"
+                                FontSize="11" Foreground="{StaticResource AuroraBrush.TextMuted}" Opacity="0.7"/>
+                            <StackPanel Orientation="Horizontal" Spacing="4">
+                                <Button x:Name="ChipPatChase"  Content="Chase"  Tag="Chase"
+                                    FontSize="10" Padding="8,4" CornerRadius="4"
+                                    Click="OnPatternChipClick" UseSystemFocusVisuals="False"/>
+                                <Button x:Name="ChipPatPairs"  Content="Pairs"  Tag="Pairs"
+                                    FontSize="10" Padding="8,4" CornerRadius="4"
+                                    Click="OnPatternChipClick" UseSystemFocusVisuals="False"/>
+                                <Button x:Name="ChipPatAlt"    Content="Alt"    Tag="Alt"
+                                    FontSize="10" Padding="8,4" CornerRadius="4"
+                                    Click="OnPatternChipClick" UseSystemFocusVisuals="False"/>
+                                <Button x:Name="ChipPatMirror" Content="Mirror" Tag="Mirror"
+                                    FontSize="10" Padding="8,4" CornerRadius="4"
+                                    Click="OnPatternChipClick" UseSystemFocusVisuals="False"/>
+                            </StackPanel>
+                        </StackPanel>
+
+                        <!-- Chase step + Transition on same row -->
+                        <Grid ColumnSpacing="12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+
+                            <!-- Step -->
+                            <StackPanel Grid.Column="0" Spacing="6">
+                                <TextBlock Text="Step"
+                                    FontSize="11" Foreground="{StaticResource AuroraBrush.TextMuted}" Opacity="0.7"/>
+                                <StackPanel Orientation="Horizontal" Spacing="4">
+                                    <Button x:Name="ChipStep1" Content="1" Tag="1"
+                                        FontSize="10" Padding="8,4" CornerRadius="4"
+                                        Click="OnStepChipClick" UseSystemFocusVisuals="False"/>
+                                    <Button x:Name="ChipStep2" Content="2" Tag="2"
+                                        FontSize="10" Padding="8,4" CornerRadius="4"
+                                        Click="OnStepChipClick" UseSystemFocusVisuals="False"/>
+                                    <Button x:Name="ChipStep4" Content="4" Tag="4"
+                                        FontSize="10" Padding="8,4" CornerRadius="4"
+                                        Click="OnStepChipClick" UseSystemFocusVisuals="False"/>
+                                </StackPanel>
+                                <TextBlock Text="beats"
+                                    FontSize="9" Foreground="{StaticResource AuroraBrush.TextMuted}" Opacity="0.5"/>
+                            </StackPanel>
+
+                            <!-- Transition -->
+                            <StackPanel Grid.Column="1" Spacing="6">
+                                <TextBlock Text="Transition"
+                                    FontSize="11" Foreground="{StaticResource AuroraBrush.TextMuted}" Opacity="0.7"/>
+                                <StackPanel Orientation="Horizontal" Spacing="4" FlowDirection="LeftToRight">
+                                    <Button x:Name="ChipTr1"  Content="1"  Tag="1"
+                                        FontSize="10" Padding="8,4" CornerRadius="4"
+                                        Click="OnTransitionChipClick" UseSystemFocusVisuals="False"/>
+                                    <Button x:Name="ChipTr2"  Content="2"  Tag="2"
+                                        FontSize="10" Padding="8,4" CornerRadius="4"
+                                        Click="OnTransitionChipClick" UseSystemFocusVisuals="False"/>
+                                    <Button x:Name="ChipTr4"  Content="4"  Tag="4"
+                                        FontSize="10" Padding="8,4" CornerRadius="4"
+                                        Click="OnTransitionChipClick" UseSystemFocusVisuals="False"/>
+                                    <Button x:Name="ChipTr8"  Content="8"  Tag="8"
+                                        FontSize="10" Padding="8,4" CornerRadius="4"
+                                        Click="OnTransitionChipClick" UseSystemFocusVisuals="False"/>
+                                    <Button x:Name="ChipTr16" Content="16" Tag="16"
+                                        FontSize="10" Padding="8,4" CornerRadius="4"
+                                        Click="OnTransitionChipClick" UseSystemFocusVisuals="False"/>
+                                    <Button x:Name="ChipTr32" Content="32" Tag="32"
+                                        FontSize="10" Padding="8,4" CornerRadius="4"
+                                        Click="OnTransitionChipClick" UseSystemFocusVisuals="False"/>
+                                </StackPanel>
+                                <TextBlock Text="phrases"
+                                    FontSize="9" Foreground="{StaticResource AuroraBrush.TextMuted}" Opacity="0.5"/>
+                            </StackPanel>
+                        </Grid>
+
+                        <!-- 32-dot phrase clock — 8 bars × 4 beats, built in code-behind -->
+                        <StackPanel Spacing="4">
+                            <TextBlock Text="Phrase"
+                                FontSize="11" Foreground="{StaticResource AuroraBrush.TextMuted}" Opacity="0.7"/>
+                            <StackPanel x:Name="BarClockDots" Orientation="Horizontal"/>
+                        </StackPanel>
+
+                        <!-- Beat dots -->
+                        <StackPanel Spacing="6">
+                            <TextBlock Text="Beat"
+                                FontSize="11" Foreground="{StaticResource AuroraBrush.TextMuted}" Opacity="0.7"/>
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <Ellipse x:Name="Beat1" Width="10" Height="10"/>
+                                <Ellipse x:Name="Beat2" Width="10" Height="10"/>
+                                <Ellipse x:Name="Beat3" Width="10" Height="10"/>
+                                <Ellipse x:Name="Beat4" Width="10" Height="10"/>
+                            </StackPanel>
+                            <Border x:Name="PhaseTrack" Height="4" CornerRadius="2"
+                                    Background="{StaticResource AuroraBrush.Surface}">
+                                <Border x:Name="PhaseFill" Height="4" CornerRadius="2"
+                                        HorizontalAlignment="Left" Width="0" Background="#00D4EE"/>
+                            </Border>
+                        </StackPanel>
+
+                        <!-- Stability -->
+                        <StackPanel Spacing="4">
+                            <TextBlock Text="Stability"
+                                FontSize="11" Foreground="{StaticResource AuroraBrush.TextMuted}" Opacity="0.7"/>
+                            <Border x:Name="StabilityTrack" Height="4" CornerRadius="2"
+                                    Background="{StaticResource AuroraBrush.Surface}">
+                                <Border x:Name="StabilityFill" Height="4" CornerRadius="2"
+                                        HorizontalAlignment="Left" Width="0" Background="#9B2FD4"/>
+                            </Border>
+                        </StackPanel>
+
+                        <!-- BPM + bar -->
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0" Spacing="4">
+                                <TextBlock Text="BPM" FontSize="9" CharacterSpacing="60"
+                                    Foreground="{StaticResource AuroraBrush.TextMuted}"/>
+                                <TextBlock x:Name="BpmValue" Text="---"
+                                    FontSize="22" FontWeight="Light"
+                                    Foreground="{StaticResource AuroraBrush.Text}"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Spacing="4">
+                                <TextBlock Text="BAR" FontSize="9" CharacterSpacing="60"
+                                    Foreground="{StaticResource AuroraBrush.TextMuted}"/>
+                                <Ellipse x:Name="BarBoundaryDot" Width="10" Height="10"
+                                    HorizontalAlignment="Left"/>
+                                <TextBlock x:Name="ReliabilityLabel" Text="NO SIGNAL"
+                                    FontSize="9" FontWeight="SemiBold" CharacterSpacing="40"
+                                    Foreground="{StaticResource AuroraBrush.TextMuted}"/>
+                            </StackPanel>
+                        </Grid>
+
+                        <!-- Tempo clock state -->
+                        <StackPanel Spacing="4">
+                            <TextBlock Text="Tempo"
+                                FontSize="11" Foreground="{StaticResource AuroraBrush.TextMuted}" Opacity="0.7"/>
+                            <TextBlock x:Name="TempoStateLabel" Text="UNLOCKED"
+                                FontSize="11" FontWeight="SemiBold" CharacterSpacing="60"
+                                Foreground="{StaticResource AuroraBrush.TextMuted}"/>
+                        </StackPanel>
+
+                    </StackPanel>
+                </ScrollViewer>
+            </common:AuroraPanel>
+        </Grid>
+
+    </Grid>
+</Page>

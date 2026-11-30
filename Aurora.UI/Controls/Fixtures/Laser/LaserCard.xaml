@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="utf-8"?>
+<fixtures:FixtureCardBase
+    x:Class="Aurora.UI.Controls.Fixtures.LaserCard"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:fixtures="using:Aurora.UI.Controls.Fixtures">
+
+    <Grid Width="200" Height="200">
+        <Border Padding="6,12,10,12">
+
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <TextBlock
+                    x:Name="FixtureNameText"
+                    Grid.Row="0"
+                    FontSize="11"
+                    FontWeight="SemiBold"
+                    Foreground="{StaticResource AuroraBrush.TextMuted}"
+                    Margin="0,0,0,4"/>
+
+                <Grid Grid.Row="1" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,-11,0,0">
+                    <Grid Width="176" Height="176">
+
+                        <!-- Fixture body image -->
+                        <Image Source="ms-appx:///Assets/Fixtures/Laser.png" Stretch="Uniform"
+                               HorizontalAlignment="Center" VerticalAlignment="Center" Opacity="0.85"/>
+
+                        <!-- Dark body overlay -->
+                        <Border Width="162" Height="126" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                CornerRadius="8" Background="#FF080A0C" Opacity="0.35" IsHitTestVisible="False"/>
+
+                        <!-- Dark lens cap -->
+                        <Ellipse Width="101" Height="101" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                 Margin="0,-3,0,0" Fill="#FF080A0C" Opacity="0.81" IsHitTestVisible="False"/>
+
+                        <!-- Animation content image — clipped to lens circle -->
+                        <Border
+                            x:Name="AnimationClip"
+                            Width="101" Height="101"
+                            HorizontalAlignment="Center" VerticalAlignment="Center"
+                            Margin="0,-3,0,0"
+                            CornerRadius="51"
+                            Opacity="0"
+                            IsHitTestVisible="False">
+                            <Image x:Name="AnimationImage"
+                                   Stretch="Uniform"
+                                   HorizontalAlignment="Center"
+                                   VerticalAlignment="Center"/>
+                        </Border>
+
+                        <!-- Geometry shape canvas — clipped to lens circle, drawn in code-behind -->
+                        <Border
+                            x:Name="GeometryClip"
+                            Width="101" Height="101"
+                            HorizontalAlignment="Center" VerticalAlignment="Center"
+                            Margin="0,-3,0,0"
+                            CornerRadius="51"
+                            Opacity="0"
+                            IsHitTestVisible="False">
+                            <Canvas x:Name="GeometryCanvas" Width="101" Height="101"/>
+                        </Border>
+
+                        <!-- Left side: RGB emitter dots + Bank A/B dots below -->
+                        <StackPanel
+                            HorizontalAlignment="Left"
+                            VerticalAlignment="Top"
+                            Margin="13,47,0,0"
+                            Spacing="4"
+                            IsHitTestVisible="False">
+
+                            <!-- RGB emitter dots — driven by active color -->
+                            <Ellipse x:Name="DotR" Width="10" Height="10" Opacity="0.25">
+                                <Ellipse.Fill><SolidColorBrush Color="#FFFF2020"/></Ellipse.Fill>
+                                <Ellipse.Stroke><SolidColorBrush Color="#FFFF4040"/></Ellipse.Stroke>
+                            </Ellipse>
+                            <Ellipse x:Name="DotG" Width="10" Height="10" Opacity="0.25">
+                                <Ellipse.Fill><SolidColorBrush Color="#FF20FF20"/></Ellipse.Fill>
+                                <Ellipse.Stroke><SolidColorBrush Color="#FF40FF40"/></Ellipse.Stroke>
+                            </Ellipse>
+                            <Ellipse x:Name="DotB" Width="10" Height="10" Opacity="0.25">
+                                <Ellipse.Fill><SolidColorBrush Color="#FF2060FF"/></Ellipse.Fill>
+                                <Ellipse.Stroke><SolidColorBrush Color="#FF4080FF"/></Ellipse.Stroke>
+                            </Ellipse>
+
+                            <!-- Small gap -->
+                            <Border Height="4"/>
+
+                            <!-- Bank A/B dots -->
+                            <Ellipse x:Name="BankADot" Width="6" Height="6" Opacity="0.20">
+                                <Ellipse.Fill><SolidColorBrush Color="#FF00D4EE"/></Ellipse.Fill>
+                            </Ellipse>
+                            <Ellipse x:Name="BankBDot" Width="6" Height="6" Opacity="0.20">
+                                <Ellipse.Fill><SolidColorBrush Color="#FF00D4EE"/></Ellipse.Fill>
+                            </Ellipse>
+                        </StackPanel>
+
+                        <!-- Bottom: 12 animation frame position swatches -->
+                        <ItemsControl
+                            x:Name="AnimSwatches"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Bottom"
+                            Margin="0,0,0,10"
+                            IsHitTestVisible="False">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <StackPanel Orientation="Horizontal" Spacing="3"/>
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border
+                                        Width="8" Height="4"
+                                        CornerRadius="2"
+                                        Background="#FF00D4EE"
+                                        Opacity="{Binding}"/>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
+                    </Grid>
+                </Grid>
+            </Grid>
+        </Border>
+    </Grid>
+</fixtures:FixtureCardBase>

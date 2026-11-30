@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<UserControl
+    x:Class="Aurora.UI.Controls.Session.ConductorStrip"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <Border
+        BorderBrush="{StaticResource AuroraBrush.Border}"
+        BorderThickness="0,1,0,0"
+        Background="{StaticResource AuroraBrush.Surface}"
+        Padding="12,8,12,8">
+
+        <!--
+            CONDUCTOR · [Character picker ▾]                         [AUTO]
+            composition · Home                                 Hold  Next ▶  Auto
+            lifecycle detail (or the reason it is paused)
+            ───────────────── presence ─────────────────
+            Everything shown is read from ShowStatus.Conductor; nothing here keeps time.
+        -->
+        <Grid RowSpacing="4">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <Grid Grid.Row="0" ColumnSpacing="8">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <TextBlock Grid.Column="0" Text="CONDUCTOR" FontSize="11" CharacterSpacing="80"
+                           Foreground="{StaticResource AuroraBrush.TextMuted}" VerticalAlignment="Center"/>
+
+                <ComboBox x:Name="CharacterPicker" Grid.Column="1" HorizontalAlignment="Stretch" MinWidth="0"
+                          FontSize="12" Padding="8,2" MinHeight="28"
+                          ToolTipService.ToolTip="Try an experimental Character on the current Vibe. It does not change the Phase or Vibe."
+                          SelectionChanged="OnPickerChanged"/>
+
+                <Border Grid.Column="2" x:Name="BadgeBorder" CornerRadius="9" Padding="8,2" MinWidth="64"
+                        Background="{StaticResource AuroraBrush.Border}" VerticalAlignment="Center">
+                    <TextBlock x:Name="BadgeText" FontSize="11" HorizontalAlignment="Center"
+                               Foreground="{StaticResource AuroraBrush.TextMuted}"/>
+                </Border>
+            </Grid>
+
+            <Grid Grid.Row="1" ColumnSpacing="6">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                    <TextBlock x:Name="CompositionText" FontSize="14" TextTrimming="CharacterEllipsis"
+                               Foreground="{StaticResource AuroraBrush.Text}"/>
+                    <TextBlock x:Name="DetailText" FontSize="11" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis"
+                               Foreground="{StaticResource AuroraBrush.TextMuted}"/>
+                    <TextBlock x:Name="NoticeText" FontSize="10" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" Visibility="Collapsed"
+                               Foreground="{StaticResource AuroraBrush.Warning}" Opacity="0.8"/>
+                </StackPanel>
+
+                <Button x:Name="BtnHold" Grid.Column="1" Content="Hold" Style="{StaticResource SessionActionButtonStyle}"
+                        VerticalAlignment="Center" Click="OnHoldClick"/>
+                <Button x:Name="BtnNextComposition" Grid.Column="2" Content="Next ▶" Style="{StaticResource SessionActionButtonStyle}"
+                        VerticalAlignment="Center" Click="OnNextClick"/>
+                <Button x:Name="BtnAuto" Grid.Column="3" Content="Auto" Style="{StaticResource SessionActionButtonStyle}"
+                        VerticalAlignment="Center" Click="OnAutoClick"/>
+            </Grid>
+
+            <ProgressBar x:Name="PresenceBar" Grid.Row="2" Minimum="0" Maximum="1" Height="3"
+                         Foreground="{StaticResource AuroraBrush.Accent}" Background="{StaticResource AuroraBrush.Border}"/>
+        </Grid>
+    </Border>
+</UserControl>

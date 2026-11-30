@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<UserControl
+    x:Class="Aurora.UI.Controls.Audio.MusicActivityControl"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:win2d="using:Microsoft.Graphics.Canvas.UI.Xaml">
+
+    <!--
+        Win2D CanvasAnimatedControl fills the control.
+        Background is set to transparent so the control inherits
+        the page/panel background (near-black chassis) behind it.
+        ClearColor is the canvas clear — set to fully transparent;
+        code-behind fills it explicitly each frame.
+    -->
+    <win2d:CanvasAnimatedControl
+        x:Name="Canvas"
+        ClearColor="Transparent"
+        TargetElapsedTime="00:00:00.0166667"
+        Draw="OnDraw"
+        CreateResources="OnCreateResources"/>
+
+</UserControl>

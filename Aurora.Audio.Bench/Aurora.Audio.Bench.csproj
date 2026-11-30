@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Stage 0 measurement tooling for Aurora.Audio: deterministic replay of the production pipeline, synthetic
+    reference signals with ground truth, a benchmark runner, consumer simulation, experimental contract models
+    and an isolated WASAPI probe. Test/measurement tooling only — nothing here ships with the application and
+    nothing in Aurora.Audio depends on it.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>13</LangVersion>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Aurora.Audio\Aurora.Audio.csproj" />
+  </ItemGroup>
+</Project>

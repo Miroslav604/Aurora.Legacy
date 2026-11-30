@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="utf-8"?>
+<UserControl
+    x:Class="Aurora.UI.Controls.Rig.Stage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <Grid>
+        <!-- Stage backdrop (non-interactive) -->
+        <Image
+            IsHitTestVisible="False"
+            Opacity="0.32"
+            Source="ms-appx:///Assets/Stage/Rig1.png"
+            Stretch="UniformToFill"/>
+
+        <!-- Sparkle canvas — behind overlay and all fixture cards, in front of backdrop only -->
+        <Canvas x:Name="SparkleCanvas"
+                Width="0" Height="0"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Top"
+                Margin="0,60,0,0"
+                IsHitTestVisible="False"/>
+
+        <!-- Overlay: prevents backdrop from overpowering cards -->
+        <Rectangle Fill="#40050607" IsHitTestVisible="False"/>
+
+        <!--
+            Fixture grid
+            Columns: 2* left T-bar | 1* center | 2* right T-bar
+            Rows:    36px spacer | Auto T-bar rows × 3 | * backdrop
+        -->
+        <Grid
+            x:Name="StageFixtureGrid"
+            Padding="32,24"
+            ColumnSpacing="60"
+            RowSpacing="0">
+
+            <Grid.RowDefinitions>
+                <RowDefinition Height="36"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="2*"/>
+                <ColumnDefinition Width="1*"/>
+                <ColumnDefinition Width="2*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- Mirror ball (center column, top row — non-interactive) -->
+            <Grid
+                Grid.Row="1"
+                Grid.Column="1"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Top"
+                IsHitTestVisible="False">
+
+                <!-- Glow halo behind ball — brush replaced in code each tick -->
+                <Ellipse
+                    x:Name="MirrorBallGlow"
+                    Width="144"
+                    Height="144"
+                    Opacity="0"/>
+
+                <!-- Ball image -->
+                <Image
+                    Width="180"
+                    Height="180"
+                    Source="ms-appx:///Assets/Stage/MirrorBall.png"
+                    Opacity="0.95"/>
+
+                <!-- Colour tint overlay on ball surface — brush replaced in code each tick -->
+                <Ellipse
+                    x:Name="MirrorBallColorOverlay"
+                    Width="118"
+                    Height="118"
+                    Opacity="0"/>
+
+                <!-- Dark cap — same approach as LensVisual.DarkBase; covers ball when spot is off -->
+                <Ellipse
+                    x:Name="MirrorBallDarkCap"
+                    Width="118"
+                    Height="118"
+                    Fill="#FF080A0C"
+                    Opacity="0.81"
+                    IsHitTestVisible="False"/>
+
+                <!-- Glimmer cloud — tight sparkle burst on top of ball surface -->
+                <Canvas x:Name="GlimmerCanvas"
+                        Width="0" Height="0"
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center"
+                        IsHitTestVisible="False"/>
+
+            </Grid>
+
+        </Grid>
+
+    </Grid>
+</UserControl>

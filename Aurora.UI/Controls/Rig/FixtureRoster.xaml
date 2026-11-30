@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<UserControl
+    x:Class="Aurora.UI.Controls.Rig.FixtureRoster"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <Border
+        Padding="12,10">
+
+        <ScrollViewer
+            HorizontalScrollBarVisibility="Auto"
+            VerticalScrollBarVisibility="Disabled">
+
+            <!--  All chips in one row, family groups separated by thin dividers  -->
+            <StackPanel
+                x:Name="ChipRow"
+                Orientation="Horizontal"
+                Spacing="0"/>
+
+        </ScrollViewer>
+    </Border>
+</UserControl>

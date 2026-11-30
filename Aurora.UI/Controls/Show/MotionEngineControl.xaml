@@ -1,0 +1,784 @@
+<?xml version="1.0" encoding="utf-8"?>
+<UserControl
+    x:Class="Aurora.UI.Controls.Show.MotionEngineControl"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:common="using:Aurora.UI.Controls.Common"
+    xmlns:rig="using:Aurora.UI.Controls.Rig">
+
+    <StackPanel Spacing="14" Padding="14">
+
+        <!-- ── Profile picker ── -->
+        <common:ProfileHeader x:Name="ProfileHeaderControl"/>
+
+        <!-- ── Wash Choreography ── -->
+        <Border x:Name="CardWashes" Style="{StaticResource EngineCardStyle}">
+            <StackPanel Spacing="10">
+                <Grid>
+                    <TextBlock Text="Wash Choreography" FontSize="12" FontWeight="Medium"
+                               Foreground="{StaticResource AuroraBrush.Text}" Opacity="0.8"
+                               VerticalAlignment="Center"/>
+                    <CheckBox x:Name="WashEnabled" Content="Enabled"
+                              HorizontalAlignment="Right" VerticalAlignment="Center"
+                              Checked="OnWashEnabledChanged" Unchecked="OnWashEnabledChanged"/>
+                </Grid>
+
+                <StackPanel x:Name="WashSection" Spacing="8" Visibility="Collapsed">
+                    <TextBlock FontSize="9" TextWrapping="Wrap"
+                               Foreground="{StaticResource AuroraBrush.TextMuted}" Opacity="0.4"
+                               Text="A pattern over any ordered subset of the six washes. Stage decides which washes may light; this decides which, and when — it can darken a wash but never light one Stage left off, and it never raises a level."/>
+
+                    <!-- Pattern -->
+                    <StackPanel Spacing="4">
+                        <TextBlock Text="Pattern" FontSize="11"
+                                   Foreground="{StaticResource AuroraBrush.TextMuted}" Opacity="0.6"/>
+                        <Grid ColumnSpacing="4" RowSpacing="4">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+                            <StackPanel x:Name="WashPatternHostA" Grid.Row="0" Grid.ColumnSpan="3" Orientation="Horizontal" Spacing="0"/>
+                            <StackPanel x:Name="WashPatternHostB" Grid.Row="1" Grid.ColumnSpan="3" Orientation="Horizontal" Spacing="0"/>
+                        </Grid>
+                        <TextBlock x:Name="WashPatternCaption" FontSize="9" TextWrapping="Wrap"
+                                   Foreground="{StaticResource AuroraBrush.TextMuted}" Opacity="0.4"/>
+                    </StackPanel>
+
+                    <!-- Fixtures: the same chips as the Stage tab. Click order is the order the pattern runs in. -->
+                    <StackPanel Spacing="4">
+                        <TextBlock Text="Washes" FontSize="11"
+                                   Foreground="{StaticResource AuroraBrush.TextMuted}" Opacity="0.6"/>
+                        <ComboBox x:Name="WashPresetPicker" HorizontalAlignment="Stretch"
+                                  PlaceholderText="Load a preset…"
+                                  SelectionChanged="OnWashPresetChanged"/>
+                        <Border Style="{StaticResource EngineCardStyle}" Padding="0">
+                            <rig:FixtureRoster x:Name="WashRoster"/>
+                        </Border>
+                        <TextBlock x:Name="WashOrderCaption" FontSize="10"
+                                   Foreground="{StaticResource AuroraBrush.Text}" Opacity="0.75" TextWrapping="Wrap"/>
+                        <TextBlock FontSize="9" TextWrapping="Wrap"
+                                   Foreground="{StaticResource AuroraBrush.TextMuted}" Opacity="0.4"
+                                   Text="the pattern runs in the order you click the chips (a preset sets it for you); click a lit chip to take it out, and click it again to put it back at the end"/>
+                    </StackPanel>
+
+                    <!-- Everything else is built in code (MotionEngineControl.Washes.cs) -->
+                    <StackPanel x:Name="WashHost" Spacing="6"/>
+                </StackPanel>
+            </StackPanel>
+        </Border>
+
+        <!-- ── Spider Sweep ── -->
+        <Border x:Name="CardMovement" Style="{StaticResource EngineCardStyle}">
+            <StackPanel Spacing="10">
+                <Grid>
+                    <TextBlock Text="Spider Movement" FontSize="12" FontWeight="Medium"
+                               Foreground="{StaticResource AuroraBrush.Text}" Opacity="0.8"
+                               VerticalAlignment="Center"/>
+                    <CheckBox x:Name="SweepEnabled" Content="Enabled"
+                              HorizontalAlignment="Right" VerticalAlignment="Center"
+                              Checked="OnSweepEnabledChanged" Unchecked="OnSweepEnabledChanged"/>
+                </Grid>
+
+                <StackPanel x:Name="SweepSection" Spacing="8" Visibility="Collapsed">
+
+
+                    <!-- Mode -->
+                    <StackPanel Spacing="4">
+                        <TextBlock Text="Mode" FontSize="11"
+                                   Foreground="{StaticResource AuroraBrush.TextMuted}" Opacity="0.6"/>
+                        <StackPanel x:Name="MoveModeHost" Orientation="Horizontal" Spacing="0"/>
+                        <TextBlock x:Name="MoveModeCaption" FontSize="9" TextWrapping="Wrap"
+                                   Foreground="{StaticResource AuroraBrush.TextMuted}" Opacity="0.4"/>
+                    </StackPanel>
+
+                    <StackPanel x:Name="SweepShapeSection" Spacing="8">
+                    <!-- Speed -->
+                    <StackPanel Spacing="4">
+                        <TextBlock Text="Speed" FontSize="11"
+                                   Foreground="{StaticResource AuroraBrush.TextMuted}" Opacity="0.6"/>
+                        <StackPanel Orientation="Horizontal" Spacing="0">
+                            <Button x:Name="BtnSweepSlow" Content="Slow"
+                                    Style="{StaticResource SessionSegmentButtonStyle}"
+                                    CornerRadius="4,0,0,4" Tag="Slow"
+                                    Click="OnSweepSpeedClick"/>
+                            <Button x:Name="BtnSweepMed" Content="Med"
+                                    Style="{StaticResource SessionSegmentButtonStyle}"
+                                    CornerRadius="0" Tag="Medium"
+                                    Click="OnSweepSpeedClick"/>
+                            <Button x:Name="BtnSweepFast" Content="Fast"
+                                    Style="{StaticResource SessionSegmentButtonStyle}"
+                                    CornerRadius="0,4,4,0" Tag="Fast"
+                                    Click="OnSweepSpeedClick"/>
+                        </StackPanel>
+                    </StackPanel>
+
+                    <!-- Base Angle + Sweep Range -->
+                    <Grid ColumnSpacing="8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0" Spacing="4">
+                            <TextBlock Text="Base Angle" FontSize="11"
+                                       Foreground="{StaticResource AuroraBrush.TextMuted}" Opacity="0.6"/>
+                            <Slider x:Name="SweepBaseAngle" Minimum="-1" Maximum="1" StepFrequency="0.05"
+                                    ValueChanged="OnSweepParamsChanged"/>
+                            <TextBlock x:Name="SweepBaseAngleVal" Text="0.00"
+                                       FontSize="12" FontWeight="Medium"
+                                       Foreground="{StaticResource AuroraBrush.Text}" Opacity="0.75"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Spacing="4">
+                            <TextBlock Text="Sweep Range" FontSize="11"
+                                       Foreground="{StaticResource AuroraBrush.TextMuted}" Opacity="0.6"/>
+                            <Slider x:Name="SweepRange" Minimum="0" Maximum="1" StepFrequency="0.05"
+                                    ValueChanged="OnSweepParamsChanged"/>
+                            <TextBlock x:Name="SweepRangeVal" Text="0.00"
+                                       FontSize="12" FontWeight="Medium"
+                                       Foreground="{StaticResource AuroraBrush.Text}" Opacity="0.75"/>
+                        </StackPanel>
+                    </Grid>
+
+                    <CheckBox x:Name="SweepMirror" Content="Mirror (scissors)"
+                              Checked="OnSweepMirrorChanged" Unchecked="OnSweepMirrorChanged"/>
+                    </StackPanel>
+
+                    <!-- Beat-stepped movement (Spider L/R only — Spider C's arms never move) -->
+                    <!-- Fixed: the arms hold a commissioned position -->
+                    <StackPanel x:Name="FixedSection" Spacing="8" Visibility="Collapsed">
+                        <Grid ColumnSpacing="8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0" Spacing="4">
+                                <TextBlock Text="Arm A" FontSize="11"
+                                           Foreground="{StaticResource AuroraBrush.TextMuted}" Opacity="0.6"/>
+                                <Slider x:Name="FixedTiltA" Minimum="-45" Maximum="45" StepFrequency="0.5"
+                                        ValueChanged="OnFixedTiltChanged"/>
+                                <TextBlock x:Name="FixedTiltAVal" FontSize="12" FontWeight="Medium"
+                                           Foreground="{StaticResource AuroraBrush.Text}" Opacity="0.75"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Spacing="4">
+                                <TextBlock Text="Arm B" FontSize="11"
+                                           Foreground="{StaticResource AuroraBrush.TextMuted}" Opacity="0.6"/>
+                                <Slider x:Name="FixedTiltB" Minimum="-45" Maximum="45" StepFrequency="0.5"
+                                        ValueChanged="OnFixedTiltChanged"/>
+                                <TextBlock x:Name="FixedTiltBVal" FontSize="12" FontWeight="Medium"
+                                           Foreground="{StaticResource AuroraBrush.Text}" Opacity="0.75"/>
+                            </StackPanel>
+                        </Grid>
+                    </StackPanel>
+
+                    <StackPanel x:Name="SteppedSection" Spacing="8" Visibility="Collapsed">
+                        <StackPanel Spacing="4">
+                            <TextBlock Text="Step Every" FontSize="11"
+                                       Foreground="{StaticResource AuroraBrush.TextMuted}" Opacity="0.6"/>
+                            <StackPanel x:Name="StepBeatsHost" Orientation="Horizontal" Spacing="0"/>
+                            <TextBlock FontSize="9" TextWrapping="Wrap"
+                                       Foreground="{StaticResource AuroraBrush.TextMuted}" Opacity="0.4"
+                                       Text="steps on the beat; with no beat lock it keeps stepping at the last tempo heard"/>
+                        </StackPanel>
+
+                        <Grid ColumnSpacing="8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0" Spacing="4">
+                                <TextBlock Text="Step Size" FontSize="11"
+                                           Foreground="{StaticResource AuroraBrush.TextMuted}" Opacity="0.6"/>
+                                <Slider x:Name="StepSize" Minimum="0" Maximum="22.5" StepFrequency="0.5"
+                                        ValueChanged="OnSteppedParamsChanged"/>
+                                <TextBlock x:Name="StepSizeVal" FontSize="12" FontWeight="Medium"
+                                           Foreground="{StaticResource AuroraBrush.Text}" Opacity="0.75"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Spacing="4">
+                                <TextBlock Text="Band Low" FontSize="11"
+                                           Foreground="{StaticResource AuroraBrush.TextMuted}" Opacity="0.6"/>
+                                <Slider x:Name="StepBandLow" Minimum="-45" Maximum="45" StepFrequency="1"
+                                        ValueChanged="OnSteppedParamsChanged"/>
+                                <TextBlock x:Name="StepBandLowVal" FontSize="12" FontWeight="Medium"
+                                           Foreground="{StaticResource AuroraBrush.Text}" Opacity="0.75"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="2" Spacing="4">
+                                <TextBlock Text="Band High" FontSize="11"
+                                           Foreground="{StaticResource AuroraBrush.TextMuted}" Opacity="0.6"/>
+                                <Slider x:Name="StepBandHigh" Minimum="-45" Maximum="45" StepFrequency="1"
+                                        ValueChanged="OnSteppedParamsChanged"/>
+                                <TextBlock x:Name="StepBandHighVal" FontSize="12" FontWeight="Medium"
+                                           Foreground="{StaticResource AuroraBrush.Text}" Opacity="0.75"/>
+                            </StackPanel>
+                        </Grid>
+                        <TextBlock FontSize="9" TextWrapping="Wrap"
+                                   Foreground="{StaticResource AuroraBrush.TextMuted}" Opacity="0.4"
+                                   Text="degrees from the arms' neutral (±45° is the hardware's limit); the position bounces between the band's ends. Step size 0 holds still."/>
+
+                        <StackPanel Spacing="4">
+                            <TextBlock Text="Arms" FontSize="11"
+                                       Foreground="{StaticResource AuroraBrush.TextMuted}" Opacity="0.6"/>
+                            <StackPanel x:Name="StepGroupingHost" Orientation="Horizontal" Spacing="0"/>
+                            <TextBlock x:Name="StepGroupingCaption" FontSize="9" TextWrapping="Wrap"
+                                       Foreground="{StaticResource AuroraBrush.TextMuted}" Opacity="0.4"/>
+                        </StackPanel>
+
+                        <StackPanel x:Name="StepRelationshipSection" Spacing="4">
+                            <TextBlock Text="Second Pair Follows" FontSize="11"
+                                       Foreground="{StaticResource AuroraBrush.TextMuted}" Opacity="0.6"/>
+                            <StackPanel x:Name="StepRelationshipHost" Orientation="Horizontal" Spacing="0"/>
+                            <TextBlock FontSize="9" TextWrapping="Wrap"
+                                       Foreground="{StaticResource AuroraBrush.TextMuted}" Opacity="0.4"
+                                       Text="Mirrored reflects about neutral; Opposing reflects about the middle of the band, so the pairs always move in opposite directions"/>
+                        </StackPanel>
+                    </StackPanel>
+
+                </StackPanel>
+            </StackPanel>
+        </Border>
+
+        <!-- ── Spider Lens Animation ── -->
+        <Border x:Name="CardLenses" Style="{StaticResource EngineCardStyle}">
+            <StackPanel Spacing="10">
+
+                <!-- Target: which fixture family's lens animation is on screen. Switching changes only what is shown. -->
+                <StackPanel x:Name="LensTargetHost" Orientation="Horizontal" Spacing="0"/>
+
+                <StackPanel x:Name="SpiderLensPanel" Spacing="10">
+                <Grid>
+                    <TextBlock Text="Spider Lens Animation" FontSize="12" FontWeight="Medium"
+                               Foreground="{StaticResource AuroraBrush.Text}" Opacity="0.8"
+                               VerticalAlignment="Center"/>
+                    <CheckBox x:Name="LensAnimEnabled" Content="Enabled"
+                              HorizontalAlignment="Right" VerticalAlignment="Center"
+                              Checked="OnLensAnimEnabledChanged" Unchecked="OnLensAnimEnabledChanged"/>
+                </Grid>
+
+                <StackPanel x:Name="LensAnimSection" Spacing="8" Visibility="Collapsed">
+
+                    <!-- Scope selector -->
+                    <StackPanel Spacing="4">
+                        <TextBlock Text="Scope" FontSize="11"
+                                   Foreground="{StaticResource AuroraBrush.TextMuted}" Opacity="0.6"/>
+                        <StackPanel Orientation="Horizontal" Spacing="0">
+                            <Button x:Name="BtnLensSpiders" Content="Spiders (L+R)"
+                                    Style="{StaticResource SessionSegmentButtonStyle}"
+                                    CornerRadius="4,0,0,4" Tag="Spiders"
+                                    Click="OnLensAnimScopeClick"/>
+                            <Button x:Name="BtnLensCurtain" Content="Curtain (C)"
+                                    Style="{StaticResource SessionSegmentButtonStyle}"
+                                    CornerRadius="0,4,4,0" Tag="Curtain"
+                                    Click="OnLensAnimScopeClick"/>
+                        </StackPanel>
+                    </StackPanel>
+
+                    <!-- Spider L/R choreography — the 16-lens topology (not shown for Spider C) -->
+                    <StackPanel x:Name="PairSection" Spacing="8">
+                        <StackPanel Spacing="4">
+                            <TextBlock Text="Choreography" FontSize="11"
+                                       Foreground="{StaticResource AuroraBrush.TextMuted}" Opacity="0.6"/>
+                            <StackPanel x:Name="PairModeHost" Orientation="Horizontal" Spacing="0"/>
+                            <TextBlock x:Name="PairModeCaption" FontSize="9" TextWrapping="Wrap"
+                                       Foreground="{StaticResource AuroraBrush.TextMuted}" Opacity="0.4"/>
+                        </StackPanel>
+
+                        <!-- Relationship-based: Spider R derived from Spider L -->
+                        <StackPanel x:Name="RelationshipPanel" Spacing="8">
+                            <StackPanel Spacing="4">
+                                <TextBlock Text="Lens Activation (R from L)" FontSize="11"
+                                           Foreground="{StaticResource AuroraBrush.TextMuted}" Opacity="0.6"/>
+                                <StackPanel x:Name="ActivationRelHost" Orientation="Horizontal" Spacing="0"/>
+                            </StackPanel>
+                            <StackPanel x:Name="ActivationOffsetSection" Spacing="4" Visibility="Collapsed">
+                                <TextBlock Text="Offset" FontSize="11"
+                                           Foreground="{StaticResource AuroraBrush.TextMuted}" Opacity="0.6"/>
+                                <Slider x:Name="RelationshipOffset" Minimum="0" Maximum="95" StepFrequency="5"
+                                        ValueChanged="OnLensAnimParamsChanged"/>
+                                <TextBlock x:Name="RelationshipOffsetVal" FontSize="12" FontWeight="Medium"
+                                           Foreground="{StaticResource AuroraBrush.Text}" Opacity="0.75"/>
+                            </StackPanel>
+                            <StackPanel x:Name="IndependentPatternSection" Spacing="4" Visibility="Collapsed">
+                                <TextBlock Text="Spider R Pattern" FontSize="11"
+                                           Foreground="{StaticResource AuroraBrush.TextMuted}" Opacity="0.6"/>
+                                <ComboBox x:Name="IndependentPatternPicker" HorizontalAlignment="Stretch"
+                                          SelectionChanged="OnPairPickerChanged"/>
+                            </StackPanel>
+
+                            <StackPanel Spacing="4">
+                                <TextBlock Text="Lens Colors (R from L)" FontSize="11"
+                                           Foreground="{StaticResource AuroraBrush.TextMuted}" Opacity="0.6"/>
+                                <StackPanel x:Name="ColorRelHost" Orientation="Horizontal" Spacing="0"/>
+                            </StackPanel>
+                            <StackPanel x:Name="ColorOffsetSection" Spacing="4" Visibility="Collapsed">
+                                <TextBlock Text="Roles Advanced By" FontSize="11"
+                                           Foreground="{StaticResource AuroraBrush.TextMuted}" Opacity="0.6"/>
+                                <StackPanel x:Name="ColorOffsetHost" Orientation="Horizontal" Spacing="0"/>
+                            </StackPanel>
+                            <Grid ColumnSpacing="8">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0" Spacing="4">
+                                    <TextBlock Text="Arm B Color" FontSize="10" Opacity="0.7"
+                                               Foreground="{StaticResource AuroraBrush.TextMuted}"/>
+                                    <ComboBox x:Name="ArmBColor" HorizontalAlignment="Stretch"
+                                              SelectionChanged="OnPairPickerChanged"/>
+                                </StackPanel>
+                                <StackPanel x:Name="IndependentColorSection" Grid.Column="1" Spacing="4" Visibility="Collapsed">
+                                    <TextBlock Text="Spider R Color" FontSize="10" Opacity="0.7"
+                                               Foreground="{StaticResource AuroraBrush.TextMuted}"/>
+                                    <ComboBox x:Name="IndependentColor" HorizontalAlignment="Stretch"
+                                              SelectionChanged="OnPairPickerChanged"/>
+                                </StackPanel>
+                            </Grid>
+                        </StackPanel>
+
+                        <!-- Global: one explicit order over all 16 lenses -->
+                        <StackPanel x:Name="GlobalPanel" Spacing="8" Visibility="Collapsed">
+                            <StackPanel Spacing="4">
+                                <TextBlock Text="Preset" FontSize="11"
+                                           Foreground="{StaticResource AuroraBrush.TextMuted}" Opacity="0.6"/>
+                                <ComboBox x:Name="GlobalPresetPicker" HorizontalAlignment="Stretch"
+                                          PlaceholderText="Load an order…"
+                                          SelectionChanged="OnGlobalPresetChanged"/>
+                            </StackPanel>
+                            <StackPanel Spacing="4">
+                                <TextBlock Text="Lens Order" FontSize="11"
+                                           Foreground="{StaticResource AuroraBrush.TextMuted}" Opacity="0.6"/>
+                                <TextBox x:Name="GlobalOrderBox" AcceptsReturn="False" TextWrapping="Wrap"
+                                         PlaceholderText="L-A1 L-B1 R-A1 R-B1"
+                                         LostFocus="OnGlobalTextCommitted"/>
+                                <TextBlock x:Name="GlobalOrderCaption" FontSize="9" TextWrapping="Wrap"
+                                           Foreground="{StaticResource AuroraBrush.TextMuted}" Opacity="0.4"/>
+                            </StackPanel>
+                            <StackPanel Spacing="4">
+                                <TextBlock Text="Roles (optional)" FontSize="11"
+                                           Foreground="{StaticResource AuroraBrush.TextMuted}" Opacity="0.6"/>
+                                <TextBox x:Name="GlobalRolesBox" AcceptsReturn="False" TextWrapping="Wrap"
+                                         PlaceholderText="P S A -"
+                                         LostFocus="OnGlobalTextCommitted"/>
+                                <TextBlock FontSize="9" TextWrapping="Wrap"
+                                           Foreground="{StaticResource AuroraBrush.TextMuted}" Opacity="0.4"
+                                           Text="one per lens in the order: P Primary, S Secondary, A Accent, - Off (stays dark). Blank uses the Foreground colour."/>
+                            </StackPanel>
+                        </StackPanel>
+                    </StackPanel>
+
+                    <!-- Pattern -->
+                    <StackPanel Spacing="4">
+                        <TextBlock Text="Pattern" FontSize="11"
+                                   Foreground="{StaticResource AuroraBrush.TextMuted}" Opacity="0.6"/>
+                        <Grid ColumnSpacing="4" RowSpacing="4">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <Button x:Name="BtnPatternChase" Grid.Column="0" Content="Chase"
+                                    Style="{StaticResource SessionSegmentButtonStyle}"
+                                    Tag="Chase" Click="OnLensAnimPatternClick"/>
+                            <Button x:Name="BtnPatternAlternating" Grid.Column="1" Content="Alternating"
+                                    Style="{StaticResource SessionSegmentButtonStyle}"
+                                    Tag="Alternating" Click="OnLensAnimPatternClick"/>
+                            <Button x:Name="BtnPatternMirror" Grid.Column="2" Content="Mirror"
+                                    Style="{StaticResource SessionSegmentButtonStyle}"
+                                    Tag="Mirror" Click="OnLensAnimPatternClick"/>
+                            <Button x:Name="BtnPatternCenterOut" Grid.Column="0" Grid.Row="1" Content="CenterOut"
+                                    Style="{StaticResource SessionSegmentButtonStyle}"
+                                    Tag="CenterOut" Click="OnLensAnimPatternClick"/>
+                            <Button x:Name="BtnPatternConverging" Grid.Column="1" Grid.Row="1" Content="Converging"
+                                    Style="{StaticResource SessionSegmentButtonStyle}"
+                                    Tag="Converging" Click="OnLensAnimPatternClick"/>
+                        </Grid>
+                    </StackPanel>
+
+                    <!-- Progression + Runner Size -->
+                    <Grid ColumnSpacing="8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0" Spacing="4">
+                            <TextBlock Text="Progression" FontSize="11"
+                                       Foreground="{StaticResource AuroraBrush.TextMuted}" Opacity="0.6"/>
+                            <StackPanel Orientation="Horizontal" Spacing="0">
+                                <Button x:Name="BtnProgForward" Content="→"
+                                        Style="{StaticResource SessionSegmentButtonStyle}"
+                                        CornerRadius="4,0,0,4" Tag="Forward"
+                                        Click="OnLensAnimProgressionClick"/>
+                                <Button x:Name="BtnProgReverse" Content="←"
+                                        Style="{StaticResource SessionSegmentButtonStyle}"
+                                        CornerRadius="0" Tag="Reverse"
+                                        Click="OnLensAnimProgressionClick"/>
+                                <Button x:Name="BtnProgPingPong" Content="↔"
+                                        Style="{StaticResource SessionSegmentButtonStyle}"
+                                        CornerRadius="0,4,4,0" Tag="PingPong"
+                                        Click="OnLensAnimProgressionClick"/>
+                            </StackPanel>
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Spacing="4">
+                            <TextBlock Text="Runner" FontSize="11"
+                                       Foreground="{StaticResource AuroraBrush.TextMuted}" Opacity="0.6"/>
+                            <Slider x:Name="LensRunnerSize" Minimum="1" Maximum="16" StepFrequency="1"
+                                    Width="100" ValueChanged="OnLensAnimParamsChanged"/>
+                        </StackPanel>
+                    </Grid>
+
+                    <!-- Colors -->
+                    <StackPanel Spacing="4">
+                        <TextBlock Text="Colors" FontSize="11"
+                                   Foreground="{StaticResource AuroraBrush.TextMuted}" Opacity="0.6"/>
+                        <Grid ColumnSpacing="8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0" Spacing="4">
+                                <TextBlock Text="Foreground" FontSize="10" Opacity="0.7"
+                                           Foreground="{StaticResource AuroraBrush.TextMuted}"/>
+                                <ComboBox x:Name="ForegroundColor" HorizontalAlignment="Stretch"
+                                          SelectionChanged="OnLensAnimColorChanged"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Spacing="4">
+                                <TextBlock Text="Background" FontSize="10" Opacity="0.7"
+                                           Foreground="{StaticResource AuroraBrush.TextMuted}"/>
+                                <ComboBox x:Name="BackgroundColor" HorizontalAlignment="Stretch"
+                                          SelectionChanged="OnLensAnimColorChanged"/>
+                            </StackPanel>
+                        </Grid>
+                    </StackPanel>
+
+                    <!-- Intensity Mode -->
+                    <StackPanel Spacing="4">
+                        <TextBlock Text="Intensity" FontSize="11"
+                                   Foreground="{StaticResource AuroraBrush.TextMuted}" Opacity="0.6"/>
+                        <Grid ColumnSpacing="4">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <Button x:Name="BtnIntensityOnOff" Grid.Column="0" Content="On/Off"
+                                    Style="{StaticResource SessionSegmentButtonStyle}"
+                                    Tag="OnOff" Click="OnLensAnimIntensityClick"/>
+                            <Button x:Name="BtnIntensityFade" Grid.Column="1" Content="Fade"
+                                    Style="{StaticResource SessionSegmentButtonStyle}"
+                                    Tag="Fade" Click="OnLensAnimIntensityClick"/>
+                            <Button x:Name="BtnIntensityTrail" Grid.Column="2" Content="Trail"
+                                    Style="{StaticResource SessionSegmentButtonStyle}"
+                                    Tag="Trail" Click="OnLensAnimIntensityClick"/>
+                            <Button x:Name="BtnIntensityBreathing" Grid.Column="3" Content="Breathing"
+                                    Style="{StaticResource SessionSegmentButtonStyle}"
+                                    Tag="Breathing" Click="OnLensAnimIntensityClick"/>
+                        </Grid>
+                    </StackPanel>
+
+                    <!-- Trail Length (visible only when Trail mode) -->
+                    <StackPanel x:Name="TrailLengthSection" Spacing="4" Visibility="Collapsed">
+                        <TextBlock Text="Trail Length" FontSize="11"
+                                   Foreground="{StaticResource AuroraBrush.TextMuted}" Opacity="0.6"/>
+                        <Slider x:Name="LensTrailLength" Minimum="1" Maximum="8" StepFrequency="1"
+                                ValueChanged="OnLensAnimParamsChanged"/>
+                    </StackPanel>
+
+                    <!-- Timing -->
+                    <StackPanel Spacing="4">
+                        <TextBlock Text="Timing" FontSize="11"
+                                   Foreground="{StaticResource AuroraBrush.TextMuted}" Opacity="0.6"/>
+                        <StackPanel Orientation="Horizontal" Spacing="0">
+                            <Button x:Name="BtnTimingTimer" Content="Timer"
+                                    Style="{StaticResource SessionSegmentButtonStyle}"
+                                    CornerRadius="4,0,0,4" Tag="Timer"
+                                    Click="OnLensAnimTimingClick"/>
+                            <Button x:Name="BtnTimingBeat" Content="Beat"
+                                    Style="{StaticResource SessionSegmentButtonStyle}"
+                                    CornerRadius="0" Tag="Beat"
+                                    Click="OnLensAnimTimingClick"/>
+                            <Button x:Name="BtnTimingBarSync" Content="Bar"
+                                    Style="{StaticResource SessionSegmentButtonStyle}"
+                                    CornerRadius="0,4,4,0" Tag="BarSync"
+                                    Click="OnLensAnimTimingClick"/>
+                        </StackPanel>
+                    </StackPanel>
+
+                    <!-- Timing parameters (Timer mode) -->
+                    <StackPanel x:Name="TimingTimerSection" Spacing="4" Visibility="Collapsed">
+                        <TextBlock Text="Cycle Seconds" FontSize="11"
+                                   Foreground="{StaticResource AuroraBrush.TextMuted}" Opacity="0.6"/>
+                        <Slider x:Name="LensStepSeconds" Minimum="0.5" Maximum="10" StepFrequency="0.5"
+                                ValueChanged="OnLensAnimParamsChanged"/>
+                        <TextBlock x:Name="LensStepSecondsVal" Text="4.0s"
+                                   FontSize="12" FontWeight="Medium"
+                                   Foreground="{StaticResource AuroraBrush.Text}" Opacity="0.75"/>
+                    </StackPanel>
+
+                    <!-- Timing parameters (Beat mode) -->
+                    <StackPanel x:Name="TimingBeatSection" Spacing="4" Visibility="Collapsed">
+                        <TextBlock Text="Step Every" FontSize="11"
+                                   Foreground="{StaticResource AuroraBrush.TextMuted}" Opacity="0.6"/>
+                        <StackPanel Orientation="Horizontal" Spacing="0">
+                            <Button x:Name="BtnLensStep1" Content="1 beat"
+                                    Style="{StaticResource SessionSegmentButtonStyle}"
+                                    CornerRadius="4,0,0,4" Tag="One"
+                                    Click="OnLensAnimStepBeatsClick"/>
+                            <Button x:Name="BtnLensStep2" Content="2 beats"
+                                    Style="{StaticResource SessionSegmentButtonStyle}"
+                                    CornerRadius="0" Tag="Two"
+                                    Click="OnLensAnimStepBeatsClick"/>
+                            <Button x:Name="BtnLensStep4" Content="4 beats"
+                                    Style="{StaticResource SessionSegmentButtonStyle}"
+                                    CornerRadius="0,4,4,0" Tag="Four"
+                                    Click="OnLensAnimStepBeatsClick"/>
+                        </StackPanel>
+                    </StackPanel>
+
+                    <!-- Timing parameters (BarSync mode) -->
+                    <StackPanel x:Name="TimingBarSyncSection" Spacing="4" Visibility="Collapsed">
+                        <TextBlock Text="Bars Per Step" FontSize="11"
+                                   Foreground="{StaticResource AuroraBrush.TextMuted}" Opacity="0.6"/>
+                        <Slider x:Name="LensStepBars" Minimum="1" Maximum="16" StepFrequency="1"
+                                ValueChanged="OnLensAnimParamsChanged"/>
+                        <TextBlock x:Name="LensStepBarsVal" Text="1"
+                                   FontSize="12" FontWeight="Medium"
+                                   Foreground="{StaticResource AuroraBrush.Text}" Opacity="0.75"/>
+                    </StackPanel>
+
+                </StackPanel>
+                </StackPanel>
+
+                <!-- ── Pixel Bar: eight zones (built in code, MotionEngineControl.PixelBar.cs) ── -->
+                <StackPanel x:Name="PixelBarPanel" Spacing="10" Visibility="Collapsed">
+                    <Grid>
+                        <TextBlock Text="Pixel Bar" FontSize="12" FontWeight="Medium"
+                                   Foreground="{StaticResource AuroraBrush.Text}" Opacity="0.8"
+                                   VerticalAlignment="Center"/>
+                        <CheckBox x:Name="PixelBarEnabled" Content="Enabled"
+                                  HorizontalAlignment="Right" VerticalAlignment="Center"
+                                  Checked="OnPixelBarEnabledChanged" Unchecked="OnPixelBarEnabledChanged"/>
+                    </Grid>
+                    <TextBlock FontSize="9" TextWrapping="Wrap"
+                               Foreground="{StaticResource AuroraBrush.TextMuted}" Opacity="0.4"
+                               Text="Enabled: Motion decides what the bar's eight zones show. Off: Stage's normal solid colour stands. Stage still decides whether the bar is lit and how bright."/>
+                    <StackPanel x:Name="PixelBarSection" Spacing="10" Visibility="Collapsed"/>
+                </StackPanel>
+            </StackPanel>
+        </Border>
+
+        <!-- ── Spider Choreography (multi-stage, generative) ── -->
+        <Border x:Name="CardChoreography" Style="{StaticResource EngineCardStyle}">
+            <StackPanel Spacing="10">
+                <!-- Target: which choreography is on screen. Switching changes only what is shown. -->
+                <StackPanel x:Name="ChoreoTargetHost" Orientation="Horizontal" Spacing="0"/>
+
+                <StackPanel x:Name="SpiderChoreoPanel" Spacing="10">
+                <Grid>
+                    <TextBlock Text="Spider Choreography" FontSize="12" FontWeight="Medium"
+                               Foreground="{StaticResource AuroraBrush.Text}" Opacity="0.8"
+                               VerticalAlignment="Center"/>
+                    <CheckBox x:Name="ChoreoEnabled" Content="Enabled"
+                              HorizontalAlignment="Right" VerticalAlignment="Center"
+                              Checked="OnChoreoEnabledChanged" Unchecked="OnChoreoEnabledChanged"/>
+                </Grid>
+
+                <StackPanel x:Name="ChoreoSection" Spacing="8" Visibility="Collapsed">
+                    <TextBlock FontSize="9" TextWrapping="Wrap"
+                               Foreground="{StaticResource AuroraBrush.TextMuted}" Opacity="0.4"
+                               Text="Plans a fresh execution from the choices below, plays [Reposition] → Build → Hold / Move → Release to the end, then plans another. While on, it takes over Spider L/R's lens animation and arm movement above; Spider C is not affected. Nothing is random outside the ranges and selections you set."/>
+
+                    <StackPanel Spacing="4">
+                        <TextBlock Text="Template" FontSize="11"
+                                   Foreground="{StaticResource AuroraBrush.TextMuted}" Opacity="0.6"/>
+                        <ComboBox x:Name="ChoreoTemplatePicker" HorizontalAlignment="Stretch"
+                                  PlaceholderText="Load a template…"
+                                  SelectionChanged="OnChoreoTemplateChanged"/>
+                        <TextBlock x:Name="ChoreoTemplateCaption" FontSize="9" TextWrapping="Wrap"
+                                   Foreground="{StaticResource AuroraBrush.TextMuted}" Opacity="0.4"/>
+                    </StackPanel>
+
+                    <!-- The sections are built in code (MotionEngineControl.Choreography.cs) -->
+                    <StackPanel x:Name="ChoreoHost" Spacing="6"/>
+                </StackPanel>
+                </StackPanel>
+
+                <!-- Spatial Path: built in code (MotionEngineControl.Path.cs) -->
+                <StackPanel x:Name="PathPanel" Spacing="10" Visibility="Collapsed"/>
+            </StackPanel>
+        </Border>
+
+        <!-- ── Intensity Modulation ── -->
+        <Border x:Name="CardIntensity" Style="{StaticResource EngineCardStyle}">
+            <StackPanel Spacing="10">
+                <TextBlock Text="Intensity Modulation" FontSize="12" FontWeight="Medium"
+                           Foreground="{StaticResource AuroraBrush.Text}" Opacity="0.8"/>
+                <TextBlock FontSize="9" TextWrapping="Wrap"
+                           Foreground="{StaticResource AuroraBrush.TextMuted}" Opacity="0.4"
+                           Text="Moves each fixture's level around Stage's baseline, inside Stage's Min–Max band and ceiling — never above, never lighting a fixture Stage left off. Suppression is different: it takes fixtures fully dark."/>
+
+                <!-- Rules: one behavior per fixture; the first rule naming a fixture governs it -->
+                <Grid ColumnSpacing="6">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <ComboBox x:Name="ModRulePicker" Grid.Column="0" HorizontalAlignment="Stretch"
+                              PlaceholderText="No rules — add one"
+                              SelectionChanged="OnModRuleSelected"/>
+                    <Button x:Name="BtnModAdd"    Grid.Column="1" Content="Add"    Click="OnModAddClick"/>
+                    <Button x:Name="BtnModRemove" Grid.Column="2" Content="Remove" Click="OnModRemoveClick"/>
+                </Grid>
+
+                <StackPanel x:Name="ModEditor" Spacing="10" Visibility="Collapsed">
+
+                    <!-- Behavior -->
+                    <StackPanel Spacing="4">
+                        <TextBlock Text="Behavior" FontSize="11"
+                                   Foreground="{StaticResource AuroraBrush.TextMuted}" Opacity="0.6"/>
+                        <StackPanel x:Name="ModKindHost" Orientation="Horizontal" Spacing="0"/>
+                        <TextBlock x:Name="ModKindCaption" FontSize="9" TextWrapping="Wrap"
+                                   Foreground="{StaticResource AuroraBrush.TextMuted}" Opacity="0.4"/>
+                    </StackPanel>
+
+                    <!-- Fixture subset — the same chips as the Stage tab -->
+                    <StackPanel Spacing="4">
+                        <TextBlock Text="Fixtures" FontSize="11"
+                                   Foreground="{StaticResource AuroraBrush.TextMuted}" Opacity="0.6"/>
+                        <Border Style="{StaticResource EngineCardStyle}" Padding="0">
+                            <rig:FixtureRoster x:Name="ModRoster"/>
+                        </Border>
+                        <TextBlock x:Name="ModFixturesCaption" FontSize="9" TextWrapping="Wrap"
+                                   Foreground="{StaticResource AuroraBrush.TextMuted}" Opacity="0.4"/>
+                    </StackPanel>
+
+                    <!-- Depth — level behaviors only -->
+                    <StackPanel x:Name="ModDepthSection" Spacing="4">
+                        <Grid>
+                            <TextBlock Text="Depth" FontSize="11"
+                                       Foreground="{StaticResource AuroraBrush.TextMuted}" Opacity="0.6"/>
+                            <TextBlock Text="0 – 100% of the Stage band" FontSize="9"
+                                       Foreground="{StaticResource AuroraBrush.TextMuted}" Opacity="0.4"
+                                       HorizontalAlignment="Right"/>
+                        </Grid>
+                        <Slider x:Name="ModDepth" Minimum="0" Maximum="100" StepFrequency="1"
+                                ValueChanged="OnModSliderChanged"/>
+                        <TextBlock x:Name="ModDepthVal" FontSize="12" FontWeight="Medium"
+                                   Foreground="{StaticResource AuroraBrush.Text}" Opacity="0.75"/>
+                    </StackPanel>
+
+                    <!-- Music Reactive source -->
+                    <StackPanel x:Name="ModSourceSection" Spacing="4" Visibility="Collapsed">
+                        <TextBlock Text="Follows" FontSize="11"
+                                   Foreground="{StaticResource AuroraBrush.TextMuted}" Opacity="0.6"/>
+                        <StackPanel x:Name="ModSourceHost" Orientation="Horizontal" Spacing="0"/>
+                        <TextBlock x:Name="ModSourceCaption" FontSize="9" TextWrapping="Wrap"
+                                   Foreground="{StaticResource AuroraBrush.TextMuted}" Opacity="0.4"/>
+                    </StackPanel>
+
+                    <!-- Cycle timing — every behavior except Music Reactive -->
+                    <StackPanel x:Name="ModTimingSection" Spacing="8">
+                        <StackPanel Spacing="4">
+                            <TextBlock Text="Cycle" FontSize="11"
+                                       Foreground="{StaticResource AuroraBrush.TextMuted}" Opacity="0.6"/>
+                            <StackPanel x:Name="ModTimingHost" Orientation="Horizontal" Spacing="0"/>
+                        </StackPanel>
+
+                        <StackPanel x:Name="ModBeatsSection" Spacing="4">
+                            <TextBlock Text="Beats Per Cycle" FontSize="11"
+                                       Foreground="{StaticResource AuroraBrush.TextMuted}" Opacity="0.6"/>
+                            <StackPanel x:Name="ModBeatsHost" Orientation="Horizontal" Spacing="0"/>
+                        </StackPanel>
+
+                        <StackPanel x:Name="ModBarsSection" Spacing="4" Visibility="Collapsed">
+                            <TextBlock Text="Bars Per Cycle" FontSize="11"
+                                       Foreground="{StaticResource AuroraBrush.TextMuted}" Opacity="0.6"/>
+                            <Slider x:Name="ModBars" Minimum="1" Maximum="16" StepFrequency="1"
+                                    ValueChanged="OnModSliderChanged"/>
+                            <TextBlock x:Name="ModBarsVal" FontSize="12" FontWeight="Medium"
+                                       Foreground="{StaticResource AuroraBrush.Text}" Opacity="0.75"/>
+                        </StackPanel>
+
+                        <StackPanel x:Name="ModTimerSection" Spacing="4" Visibility="Collapsed">
+                            <TextBlock Text="Seconds Per Cycle" FontSize="11"
+                                       Foreground="{StaticResource AuroraBrush.TextMuted}" Opacity="0.6"/>
+                            <Slider x:Name="ModCycle" Minimum="0.5" Maximum="30" StepFrequency="0.5"
+                                    ValueChanged="OnModSliderChanged"/>
+                            <TextBlock x:Name="ModCycleVal" FontSize="12" FontWeight="Medium"
+                                       Foreground="{StaticResource AuroraBrush.Text}" Opacity="0.75"/>
+                        </StackPanel>
+
+                        <StackPanel x:Name="ModFallbackSection" Spacing="4">
+                            <Grid>
+                                <TextBlock Text="Fallback Tempo" FontSize="11"
+                                           Foreground="{StaticResource AuroraBrush.TextMuted}" Opacity="0.6"/>
+                                <TextBlock Text="60 – 200 BPM" FontSize="9"
+                                           Foreground="{StaticResource AuroraBrush.TextMuted}" Opacity="0.4"
+                                           HorizontalAlignment="Right"/>
+                            </Grid>
+                            <Slider x:Name="ModFallbackBpm" Minimum="60" Maximum="200" StepFrequency="1"
+                                    ValueChanged="OnModSliderChanged"/>
+                            <TextBlock x:Name="ModFallbackBpmVal" FontSize="12" FontWeight="Medium"
+                                       Foreground="{StaticResource AuroraBrush.Text}" Opacity="0.75"/>
+                            <TextBlock FontSize="9" TextWrapping="Wrap"
+                                       Foreground="{StaticResource AuroraBrush.TextMuted}" Opacity="0.4"
+                                       Text="when the beat is lost the cycle keeps running at the last tempo heard; this is the tempo used until one has been heard"/>
+                        </StackPanel>
+                    </StackPanel>
+
+                    <!-- Rise &amp; Hold shape -->
+                    <StackPanel x:Name="ModRiseSection" Spacing="8" Visibility="Collapsed">
+                        <Grid ColumnSpacing="8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0" Spacing="4">
+                                <TextBlock Text="Rise" FontSize="11"
+                                           Foreground="{StaticResource AuroraBrush.TextMuted}" Opacity="0.6"/>
+                                <Slider x:Name="ModRise" Minimum="5" Maximum="90" StepFrequency="5"
+                                        ValueChanged="OnModSliderChanged"/>
+                                <TextBlock x:Name="ModRiseVal" FontSize="12" FontWeight="Medium"
+                                           Foreground="{StaticResource AuroraBrush.Text}" Opacity="0.75"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Spacing="4">
+                                <TextBlock Text="Hold" FontSize="11"
+                                           Foreground="{StaticResource AuroraBrush.TextMuted}" Opacity="0.6"/>
+                                <Slider x:Name="ModHold" Minimum="0" Maximum="90" StepFrequency="5"
+                                        ValueChanged="OnModSliderChanged"/>
+                                <TextBlock x:Name="ModHoldVal" FontSize="12" FontWeight="Medium"
+                                           Foreground="{StaticResource AuroraBrush.Text}" Opacity="0.75"/>
+                            </StackPanel>
+                        </Grid>
+                        <TextBlock x:Name="ModReleaseCaption" FontSize="10"
+                                   Foreground="{StaticResource AuroraBrush.TextMuted}" Opacity="0.5"/>
+                    </StackPanel>
+
+                    <!-- Suppression -->
+                    <StackPanel x:Name="ModDarkSection" Spacing="4" Visibility="Collapsed">
+                        <Grid>
+                            <TextBlock Text="Dark For" FontSize="11"
+                                       Foreground="{StaticResource AuroraBrush.TextMuted}" Opacity="0.6"/>
+                            <TextBlock Text="share of each cycle" FontSize="9"
+                                       Foreground="{StaticResource AuroraBrush.TextMuted}" Opacity="0.4"
+                                       HorizontalAlignment="Right"/>
+                        </Grid>
+                        <Slider x:Name="ModDark" Minimum="5" Maximum="100" StepFrequency="5"
+                                ValueChanged="OnModSliderChanged"/>
+                        <TextBlock x:Name="ModDarkVal" FontSize="12" FontWeight="Medium"
+                                   Foreground="{StaticResource AuroraBrush.Text}" Opacity="0.75"/>
+                        <TextBlock FontSize="9" TextWrapping="Wrap"
+                                   Foreground="{StaticResource AuroraBrush.TextMuted}" Opacity="0.4"
+                                   Text="100% holds the fixtures dark for as long as the profile is active. Stage's Min does not apply — suppressed fixtures are off, not dim."/>
+                    </StackPanel>
+
+                </StackPanel>
+            </StackPanel>
+        </Border>
+
+    </StackPanel>
+</UserControl>

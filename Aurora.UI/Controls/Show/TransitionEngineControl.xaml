@@ -1,0 +1,167 @@
+<?xml version="1.0" encoding="utf-8"?>
+<UserControl
+    x:Class="Aurora.UI.Controls.Show.TransitionEngineControl"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:show="using:Aurora.UI.Controls.Show"
+    xmlns:common="using:Aurora.UI.Controls.Common">
+
+    <StackPanel Spacing="14" Padding="14">
+
+        <!-- ── Profile header (hosted by Studio above the workspace) ── -->
+        <common:ProfileHeader x:Name="ProfileHeaderControl"/>
+
+        <!--
+            ══ CADENCE — how Color and Stage evolve within the running Vibe ══
+        -->
+        <StackPanel x:Name="CadenceWorkspace" Spacing="12">
+
+            <!-- Layers: one clock for both, or Stage on its own -->
+            <Border Style="{StaticResource EngineCardStyle}">
+            <StackPanel Spacing="10">
+            <StackPanel Spacing="6">
+                <Grid>
+                    <TextBlock Text="Layers" FontSize="12" FontWeight="Medium"
+                               Foreground="{StaticResource AuroraBrush.Text}" Opacity="0.8"
+                               VerticalAlignment="Center"/>
+                    <StackPanel Orientation="Horizontal" Spacing="0" HorizontalAlignment="Right">
+                        <Button x:Name="BtnLinked"   Content="Linked"
+                                Style="{StaticResource SessionSegmentButtonStyle}"
+                                CornerRadius="4,0,0,4" Tag="Linked"
+                                Click="OnLinkageClick"/>
+                        <Button x:Name="BtnSeparate" Content="Separate"
+                                Style="{StaticResource SessionSegmentButtonStyle}"
+                                CornerRadius="0,4,4,0" Tag="Separate"
+                                Click="OnLinkageClick"/>
+                    </StackPanel>
+                </Grid>
+                <TextBlock x:Name="LinkageCaption"
+                           FontSize="10" TextWrapping="Wrap"
+                           Foreground="{StaticResource AuroraBrush.TextMuted}" Opacity="0.6"/>
+            </StackPanel>
+
+            <!-- Separate only: which layer's cadence is shown. Local to this workspace, not a navigation level. -->
+            <StackPanel x:Name="CadenceTargetRow" Orientation="Horizontal" Spacing="0" Visibility="Collapsed">
+                <Button x:Name="BtnTargetColor" Content="Color"
+                        Style="{StaticResource SessionSegmentButtonStyle}"
+                        CornerRadius="4,0,0,4" Tag="Color"
+                        Click="OnCadenceTargetClick"/>
+                <Button x:Name="BtnTargetStage" Content="Stage"
+                        Style="{StaticResource SessionSegmentButtonStyle}"
+                        CornerRadius="0,4,4,0" Tag="Stage"
+                        Click="OnCadenceTargetClick"/>
+            </StackPanel>
+            </StackPanel>
+            </Border>
+
+            <!-- The cadence on screen: Color's (and Stage's too while Linked), or Stage's own -->
+            <Border Style="{StaticResource EngineCardStyle}">
+                <Grid>
+                    <show:CadenceEditor x:Name="ColorCadence"/>
+                    <show:CadenceEditor x:Name="StageCadence" Visibility="Collapsed"/>
+                </Grid>
+            </Border>
+
+            <!-- Quiet suppression — shared by both layers; shown only while some layer is on Music -->
+            <Border x:Name="QuietSection" Style="{StaticResource EngineCardStyle}">
+            <StackPanel Spacing="8">
+                <Grid>
+                    <TextBlock Text="Quiet Suppression" FontSize="12" FontWeight="Medium"
+                               Foreground="{StaticResource AuroraBrush.Text}" Opacity="0.8"
+                               VerticalAlignment="Center"/>
+                    <TextBlock Text="min duration (s)" FontSize="9"
+                               Foreground="{StaticResource AuroraBrush.TextMuted}" Opacity="0.4"
+                               HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                </Grid>
+                <Slider x:Name="QuietSuppression" Minimum="0" Maximum="15" StepFrequency="0.5"
+                        ValueChanged="OnQuietSuppressionChanged"/>
+                <TextBlock x:Name="QuietSuppressionVal" Text="3.0 s"
+                           FontSize="13" FontWeight="Medium"
+                           Foreground="{StaticResource AuroraBrush.Text}" Opacity="0.75"/>
+                <TextBlock Text="hold transition if audio drops below threshold"
+                           FontSize="9"
+                           Foreground="{StaticResource AuroraBrush.TextMuted}" Opacity="0.4"/>
+            </StackPanel>
+            </Border>
+        </StackPanel>
+
+        <!--
+            ══ HANDOVER — what happens when the Vibe, the Phase or a profile changes ══
+            Today this is a description of the existing behaviour plus read-only live state. There are no handover
+            settings; if some are added they belong in a "Behaviour" section between the two below.
+        -->
+        <StackPanel x:Name="HandoverWorkspace" Spacing="12" Visibility="Collapsed">
+
+            <Border Style="{StaticResource EngineCardStyle}">
+            <StackPanel Spacing="8">
+                <TextBlock Text="At a handover" FontSize="12" FontWeight="Medium"
+                           Foreground="{StaticResource AuroraBrush.Text}" Opacity="0.8"/>
+                <TextBlock FontSize="11" TextWrapping="Wrap"
+                           Foreground="{StaticResource AuroraBrush.TextMuted}" Opacity="0.85"
+                           Text="Changing Vibe or Phase, or pressing Next, blends both Color and Stage into the new look together."/>
+                <TextBlock FontSize="11" TextWrapping="Wrap"
+                           Foreground="{StaticResource AuroraBrush.TextMuted}" Opacity="0.85"
+                           Text="Tuning a Color or Stage profile blends in the layer you edited — both layers while they are Linked."/>
+                <TextBlock FontSize="11" TextWrapping="Wrap"
+                           Foreground="{StaticResource AuroraBrush.TextMuted}" Opacity="0.85"
+                           Text="Each layer blends over its own blend duration, set in Cadence. A look still in progress is finished first, then the new blend begins."/>
+                <TextBlock FontSize="11" TextWrapping="Wrap"
+                           Foreground="{StaticResource AuroraBrush.TextMuted}" Opacity="0.85"
+                           Text="Spider arms hold where they are until every forced blend has finished, so they never jump to a new target mid-fade. Motion carries on afterwards."/>
+                <TextBlock FontSize="11" TextWrapping="Wrap"
+                           Foreground="{StaticResource AuroraBrush.TextMuted}" Opacity="0.85"
+                           Text="When the blend ends, each layer's own timer restarts and the cadences in Cadence take over again. The room brightness limit applies to every frame, mid-blend included."/>
+                <TextBlock FontSize="10" TextWrapping="Wrap"
+                           Foreground="{StaticResource AuroraBrush.TextMuted}" Opacity="0.55"
+                           Text="Handover has no settings of its own yet: it uses the blend durations in Cadence."/>
+            </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource EngineCardStyle}">
+            <StackPanel Spacing="8">
+                <TextBlock Text="Live" FontSize="12" FontWeight="Medium"
+                           Foreground="{StaticResource AuroraBrush.Text}" Opacity="0.8"/>
+
+                <Grid ColumnSpacing="12" RowSpacing="8">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="110"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <TextBlock Grid.Row="0" Text="Handover" FontSize="11"
+                               Foreground="{StaticResource AuroraBrush.TextMuted}" Opacity="0.7" VerticalAlignment="Center"/>
+                    <TextBlock Grid.Row="0" Grid.Column="1" Grid.ColumnSpan="2" x:Name="HandoverState" Text="—"
+                               FontSize="12" FontWeight="Medium"
+                               Foreground="{StaticResource AuroraBrush.Text}" VerticalAlignment="Center"/>
+
+                    <TextBlock Grid.Row="1" Text="Color blend" FontSize="11"
+                               Foreground="{StaticResource AuroraBrush.TextMuted}" Opacity="0.7" VerticalAlignment="Center"/>
+                    <ProgressBar Grid.Row="1" Grid.Column="1" x:Name="ColorBlendBar" Minimum="0" Maximum="1" Height="4" VerticalAlignment="Center"/>
+                    <TextBlock Grid.Row="1" Grid.Column="2" x:Name="ColorBlendState" Text="—" MinWidth="48" TextAlignment="Right"
+                               FontSize="11" Foreground="{StaticResource AuroraBrush.Text}" Opacity="0.8" VerticalAlignment="Center"/>
+
+                    <TextBlock Grid.Row="2" Text="Stage blend" FontSize="11"
+                               Foreground="{StaticResource AuroraBrush.TextMuted}" Opacity="0.7" VerticalAlignment="Center"/>
+                    <ProgressBar Grid.Row="2" Grid.Column="1" x:Name="StageBlendBar" Minimum="0" Maximum="1" Height="4" VerticalAlignment="Center"/>
+                    <TextBlock Grid.Row="2" Grid.Column="2" x:Name="StageBlendState" Text="—" MinWidth="48" TextAlignment="Right"
+                               FontSize="11" Foreground="{StaticResource AuroraBrush.Text}" Opacity="0.8" VerticalAlignment="Center"/>
+
+                    <TextBlock Grid.Row="3" Text="Spider arms" FontSize="11"
+                               Foreground="{StaticResource AuroraBrush.TextMuted}" Opacity="0.7" VerticalAlignment="Center"/>
+                    <TextBlock Grid.Row="3" Grid.Column="1" Grid.ColumnSpan="2" x:Name="ArmsState" Text="—"
+                               FontSize="12" FontWeight="Medium"
+                               Foreground="{StaticResource AuroraBrush.Text}" VerticalAlignment="Center"/>
+                </Grid>
+            </StackPanel>
+            </Border>
+        </StackPanel>
+
+    </StackPanel>
+</UserControl>

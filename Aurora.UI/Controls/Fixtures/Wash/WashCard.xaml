@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<fixtures:FixtureCardBase
+    x:Class="Aurora.UI.Controls.Fixtures.WashCard"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:fixtures="using:Aurora.UI.Controls.Fixtures">
+
+    <Grid Width="200" Height="200">
+        <Border Padding="6,12,10,12">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="6" Margin="0,0,0,4">
+                    <TextBlock
+                        x:Name="FixtureNameText"
+                        FontSize="11"
+                        FontWeight="SemiBold"
+                        Foreground="{StaticResource AuroraBrush.TextMuted}"/>
+                    <TextBlock
+                        x:Name="UvText"
+                        FontSize="11"
+                        FontWeight="SemiBold"
+                        Foreground="#FFBE5AFF"
+                        Visibility="Collapsed"/>
+                </StackPanel>
+
+                <Grid Grid.Row="1" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,-29,0,0">
+                    <Grid Width="176" Height="176">
+                        <Image Source="ms-appx:///Assets/Fixtures/Wash.png" Stretch="Uniform"
+                               HorizontalAlignment="Center" VerticalAlignment="Center" Opacity="0.85"/>
+                        <Ellipse Width="80" Height="80" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                 Margin="0,-22,0,0" Fill="#FF080A0C" Opacity="0.81" IsHitTestVisible="False"/>
+                        <Grid Width="108" Height="108" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,-22,0,0">
+                            <fixtures:LensVisual x:Name="Lens" LensSize="80"/>
+                        </Grid>
+                    </Grid>
+                </Grid>
+            </Grid>
+        </Border>
+    </Grid>
+</fixtures:FixtureCardBase>

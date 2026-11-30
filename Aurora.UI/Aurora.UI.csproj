@@ -1,0 +1,63 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+    <TargetPlatformMinVersion>10.0.17763.0</TargetPlatformMinVersion>
+    <RootNamespace>Aurora.UI</RootNamespace>
+    <AssemblyName>Aurora.UI</AssemblyName>
+    <Platforms>x86;x64</Platforms>
+    <Platform Condition="'$(Platform)' == ''">x64</Platform>
+    <RuntimeIdentifiers>win-x86;win-x64</RuntimeIdentifiers>
+    <UseWinUI>true</UseWinUI>
+    <EnableMsixTooling>true</EnableMsixTooling>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>13</LangVersion>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <!-- Win2D (Microsoft.Graphics.Win2D) APIs are marked [Experimental] in .NET 10 -->
+    <NoWarn>CS8305;WMC1501;CS0649</NoWarn>
+    <WarningsNotAsErrors>CS0649</WarningsNotAsErrors>
+    <ApplicationIcon>Assets\AppIcon\Aurora.ico</ApplicationIcon>
+  </PropertyGroup>
+
+  <ItemGroup Condition="'$(DisableMsixProjectCapabilityAddedByProject)'!='true' and '$(EnableMsixTooling)'=='true'">
+    <ProjectCapability Include="Msix" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Graphics.Win2D" Version="1.3.0" />
+    <PackageReference Include="Microsoft.Windows.SDK.BuildTools" Version="10.0.26100.7463" />
+    <PackageReference Include="Microsoft.WindowsAppSDK" Version="1.8.260101001" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Aurora.Audio\Aurora.Audio.csproj" />
+    <ProjectReference Include="..\Aurora.Rig\Aurora.Rig.csproj" />
+    <ProjectReference Include="..\Aurora.Dmx\Aurora.Dmx.csproj" />
+    <ProjectReference Include="..\Aurora.Show\Aurora.Show.csproj" />
+  </ItemGroup>
+
+
+  <ItemGroup>
+    <Content Include="Assets\AppIcon\Aurora.ico" />
+    <Content Include="Assets\AppIcon\AuroraIcon_16.png" Condition="Exists('Assets\AppIcon\AuroraIcon_16.png')" />
+    <Content Include="Assets\AppIcon\AuroraIcon_64.png" />
+    <Content Include="Assets\AppIcon\AuroraIcon_128.png" />
+    <Content Include="Assets\AppIcon\AuroraIcon_1024.png" />
+    <Content Include="Assets\AppIcon\Square44x44Logo.png" />
+    <Content Include="Assets\AppIcon\Square44x44Logo.targetsize-16.png" />
+    <Content Include="Assets\AppIcon\Square44x44Logo.targetsize-24.png" />
+    <Content Include="Assets\AppIcon\Square44x44Logo.targetsize-32.png" />
+    <Content Include="Assets\AppIcon\Square44x44Logo.targetsize-48.png" />
+    <Content Include="Assets\AppIcon\Square44x44Logo.targetsize-256.png" />
+    <Content Include="Assets\AppIcon\Square71x71Logo.png" />
+    <Content Include="Assets\AppIcon\Square150x150Logo.png" />
+    <Content Include="Assets\AppIcon\Square310x310Logo.png" />
+    <Content Include="Assets\AppIcon\Wide310x150Logo.png" />
+    <Content Include="Assets\AppIcon\StoreLogo.png" />
+  </ItemGroup>
+
+  <PropertyGroup Condition="'$(DisableHasPackageAndPublishMenuAddedByProject)'!='true' and '$(EnableMsixTooling)'=='true'">
+    <HasPackageAndPublishMenu>true</HasPackageAndPublishMenu>
+  </PropertyGroup>
+</Project>

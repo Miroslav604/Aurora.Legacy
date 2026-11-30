@@ -1,0 +1,673 @@
+<?xml version="1.0" encoding="utf-8"?>
+<UserControl
+    x:Class="Aurora.UI.Controls.Show.EffectsEngineControl"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:common="using:Aurora.UI.Controls.Common">
+
+    <StackPanel Spacing="14" Padding="14">
+
+        <!--
+            ── Profile picker ──
+            One shared dropdown, not one per family: UV, Strobe and Laser each load a different
+            catalog into it depending on which chip below is active (see RepopulateProfilePicker).
+            Strobe and Laser actually share one — they are both fields on the same EffectsProfile
+            record, so their chips show the same list and selection; only the fields below change.
+        -->
+        <common:ProfileHeader x:Name="ProfileHeaderControl"/>
+
+        <!--
+            ── Section selector ──
+            One family's controls on screen at a time, chip-selected — the same "swap the
+            content, don't stack it" idiom Studio already uses one level up for its five engine
+            tabs, applied again here so this control does not grow into a scroller.
+        -->
+                <!-- The effect (UV, Fog / Haze, Laser, Strobe) is Level 3 navigation, hosted by Studio above the workspace. -->
+
+        <!--
+            ── UV ──
+            Only effect with a real profile catalog today (UvProfile — which washes, at what
+            intensity). "No Effects" (FixtureNames empty, Intensity 0) is prepended ahead of the
+            catalog and is the default selection — UV is genuinely binary, lit or not, so a real
+            "off" entry belongs in the list rather than defaulting to whichever catalog profile
+            happens to be first.
+        -->
+        <StackPanel x:Name="UvSection" Spacing="14">
+
+            <Border Style="{StaticResource EngineCardStyle}">
+                <StackPanel Spacing="10">
+                    <TextBlock Text="Fixtures" FontSize="12" FontWeight="Medium"
+                               Foreground="{StaticResource AuroraBrush.Text}" Opacity="0.8"/>
+
+                    <!--
+                        Fixture selection laid out like the rig on Stage, not as a list: the two T-bar pairs left and
+                        right (L1 L2 | R1 R2), the Pixel Bar centred between them on the Spiders' row, and the backdrop
+                        pair WL / WR at the bottom corners. All seven are UV-capable and select the same way; UV Only
+                        below is one switch for whatever is selected. MinWidth 0 because a WinUI CheckBox defaults to 120.
+                    -->
+                    <Grid ColumnSpacing="6" RowSpacing="4">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="1.4*"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+
+                        <CheckBox x:Name="UvL1" Grid.Row="0" Grid.Column="0" Content="L1" MinWidth="0" Checked="OnUvFixtureChanged" Unchecked="OnUvFixtureChanged"/>
+                        <CheckBox x:Name="UvL2" Grid.Row="0" Grid.Column="1" Content="L2" MinWidth="0" Checked="OnUvFixtureChanged" Unchecked="OnUvFixtureChanged"/>
+                        <CheckBox x:Name="UvR1" Grid.Row="0" Grid.Column="3" Content="R1" MinWidth="0" Checked="OnUvFixtureChanged" Unchecked="OnUvFixtureChanged"/>
+                        <CheckBox x:Name="UvR2" Grid.Row="0" Grid.Column="4" Content="R2" MinWidth="0" Checked="OnUvFixtureChanged" Unchecked="OnUvFixtureChanged"/>
+
+                        <CheckBox x:Name="UvPixelBar" Grid.Row="1" Grid.Column="2" Content="Pixel Bar" MinWidth="0" HorizontalAlignment="Center"
+                                  Checked="OnUvFixtureChanged" Unchecked="OnUvFixtureChanged"/>
+
+                        <CheckBox x:Name="UvWL" Grid.Row="2" Grid.Column="0" Content="WL" MinWidth="0" Checked="OnUvFixtureChanged" Unchecked="OnUvFixtureChanged"/>
+                        <CheckBox x:Name="UvWR" Grid.Row="2" Grid.Column="4" Content="WR" MinWidth="0" Checked="OnUvFixtureChanged" Unchecked="OnUvFixtureChanged"/>
+                    </Grid>
+
+                    <CheckBox x:Name="UvOnly" Content="UV Only" MinWidth="0"
+                              ToolTipService.ToolTip="Colour off: every selected fixture emits only UV"
+                              Checked="OnUvFixtureChanged" Unchecked="OnUvFixtureChanged"/>
+                    <TextBlock FontSize="9" TextWrapping="Wrap"
+                               Foreground="{StaticResource AuroraBrush.TextMuted}" Opacity="0.4"
+                               Text="Off: UV is added to each selected fixture's colours. On: their colours are suppressed, leaving only UV."/>
+
+                    <TextBlock Text="Intensity" FontSize="11"
+                               Foreground="{StaticResource AuroraBrush.TextMuted}" Opacity="0.6"/>
+                    <Slider x:Name="UvIntensity" Minimum="0" Maximum="100" StepFrequency="1"
+                            ValueChanged="OnUvIntensityChanged"/>
+                    <TextBlock x:Name="UvIntensityVal" Text="0%"
+                               FontSize="12" FontWeight="Medium"
+                               Foreground="{StaticResource AuroraBrush.Text}" Opacity="0.75"/>
+                </StackPanel>
+            </Border>
+
+            <!--
+                ── Preview ──
+                Not a session override — there is nothing to override, UvProfile is never part of
+                ProfileOverrides (see Aurora.Show.Models.Profiles). This is the real, session-wide
+                UV toggle: the same one Live's UV button drives. Clicking it while already lit turns
+                it OFF (toggle semantics), it does not "apply the new draft" - changing the fixtures
+                or intensity while lit does not retroactively change what is on the washes, exactly
+                as it does not from Live. Toggle off and on again to see an edit.
+            -->
+            <Border Style="{StaticResource EngineCardStyle}">
+                <Grid ColumnSpacing="10">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Grid.Column="0" Spacing="2">
+                        <TextBlock Text="Preview" FontSize="12" FontWeight="Medium"
+                                   Foreground="{StaticResource AuroraBrush.Text}" Opacity="0.8"/>
+                        <TextBlock Text="toggles the real UV effect — same one Live uses"
+                                   FontSize="9"
+                                   Foreground="{StaticResource AuroraBrush.TextMuted}" Opacity="0.4"
+                                   TextWrapping="Wrap"/>
+                    </StackPanel>
+                    <!-- Same track+thumb toggle as Live's UV/Strobe/Laser switches (LivePage.xaml) — not independently styled. -->
+                    <Button x:Name="UvPreviewButton" Grid.Column="1" Width="44" Height="22"
+                            Style="{StaticResource FixtureChipLockedStyle}"
+                            Background="Transparent" BorderThickness="0" Padding="0"
+                            Click="OnUvPreviewClick">
+                        <Grid Width="44" Height="22">
+                            <Border x:Name="UvPreviewTrack" Width="44" Height="22" CornerRadius="11" BorderThickness="1"/>
+                            <Ellipse x:Name="UvPreviewThumb" Width="16" Height="16" Margin="3"
+                                     VerticalAlignment="Center" HorizontalAlignment="Left"
+                                     Fill="#FFE6EAF0">
+                                <Ellipse.RenderTransform>
+                                    <TranslateTransform/>
+                                </Ellipse.RenderTransform>
+                            </Ellipse>
+                        </Grid>
+                    </Button>
+                </Grid>
+            </Border>
+
+        </StackPanel>
+
+        <!--
+            ── Strobe ──
+            Wash-only by design (Aurora.Show.Models.Profiles, "StrobeProfile") — Spider has a real
+            strobe channel too, but this effect does not reach it. Speed/Duration/Color are the
+            StrobeProfile fields, and Speed is DMX-byte-native like Haze's Pump/Fan, since CH8 is a
+            plain linear 0-255 range with no deadband to duplicate. No cooldown control: the
+            re-trigger gate was removed from EffectsProfile on 2026-09-30 and there is nothing left
+            here for the shared profile to carry.
+        -->
+        <StackPanel x:Name="StrobeSection" Spacing="14" Visibility="Collapsed">
+            <Border Style="{StaticResource EngineCardStyle}">
+                <StackPanel Spacing="10">
+                    <TextBlock Text="Speed / Duration / Color" FontSize="12" FontWeight="Medium"
+                               Foreground="{StaticResource AuroraBrush.Text}" Opacity="0.8"/>
+
+                    <TextBlock Text="Speed" FontSize="11"
+                               Foreground="{StaticResource AuroraBrush.TextMuted}" Opacity="0.6"/>
+                    <Slider x:Name="StrobeSpeed" Minimum="0" Maximum="255" StepFrequency="1"
+                            ValueChanged="OnStrobeSliderChanged"/>
+                    <TextBlock x:Name="StrobeSpeedVal" Text="DMX 0"
+                               FontSize="12" FontWeight="Medium"
+                               Foreground="{StaticResource AuroraBrush.Text}" Opacity="0.75"/>
+
+                    <TextBlock Text="Burst duration (s)" FontSize="11"
+                               Foreground="{StaticResource AuroraBrush.TextMuted}" Opacity="0.6"/>
+                    <Slider x:Name="StrobeDuration" Minimum="0.2" Maximum="5" StepFrequency="0.1"
+                            ValueChanged="OnStrobeSliderChanged"/>
+                    <TextBlock x:Name="StrobeDurationVal" Text="1.5 s"
+                               FontSize="12" FontWeight="Medium"
+                               Foreground="{StaticResource AuroraBrush.Text}" Opacity="0.75"/>
+
+                    <!--
+                        CurrentColor merges onto whichever washes Stage/UV already lit — invisible
+                        if they are dark. White force-activates every wash for the burst's duration,
+                        the same "wins outright" shape UV's own force-activate already uses.
+                    -->
+                    <TextBlock Text="Color" FontSize="11"
+                               Foreground="{StaticResource AuroraBrush.TextMuted}" Opacity="0.6"/>
+                    <ComboBox x:Name="StrobeColorPicker" HorizontalAlignment="Stretch"
+                              SelectionChanged="OnStrobeColorChanged">
+                        <ComboBoxItem Content="Current color (merge only)"/>
+                        <ComboBoxItem Content="White (force-activates every wash)"/>
+                    </ComboBox>
+                </StackPanel>
+            </Border>
+
+            <!--
+                ── Preview ──
+                Fires once per click — no on/off toggle, since Strobe has no persistent state to
+                turn off (EffectsEngineControl.xaml.cs, OnStrobePreviewClick). The pill still lights
+                while a burst is running, painted from the engine's own ActiveEffects, the same rule
+                every other effect's pill follows.
+            -->
+            <Border Style="{StaticResource EngineCardStyle}">
+                <Grid ColumnSpacing="10">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Grid.Column="0" Spacing="2">
+                        <TextBlock Text="Preview" FontSize="12" FontWeight="Medium"
+                                   Foreground="{StaticResource AuroraBrush.Text}" Opacity="0.8"/>
+                        <TextBlock Text="fires the real strobe burst — same one Live uses"
+                                   FontSize="9"
+                                   Foreground="{StaticResource AuroraBrush.TextMuted}" Opacity="0.4"
+                                   TextWrapping="Wrap"/>
+                    </StackPanel>
+                    <!-- Same track+thumb shape as UV's/Haze's preview above — not independently styled. -->
+                    <Button x:Name="StrobePreviewButton" Grid.Column="1" Width="44" Height="22"
+                            Style="{StaticResource FixtureChipLockedStyle}"
+                            Background="Transparent" BorderThickness="0" Padding="0"
+                            Click="OnStrobePreviewClick">
+                        <Grid Width="44" Height="22">
+                            <Border x:Name="StrobePreviewTrack" Width="44" Height="22" CornerRadius="11" BorderThickness="1"/>
+                            <Ellipse x:Name="StrobePreviewThumb" Width="16" Height="16" Margin="3"
+                                     VerticalAlignment="Center" HorizontalAlignment="Left"
+                                     Fill="#FFE6EAF0">
+                                <Ellipse.RenderTransform>
+                                    <TranslateTransform/>
+                                </Ellipse.RenderTransform>
+                            </Ellipse>
+                        </Grid>
+                    </Button>
+                </Grid>
+            </Border>
+        </StackPanel>
+
+        <!--
+            ── Laser ──
+            No cooldown control: the re-trigger gate was removed from EffectsProfile on 2026-09-30.
+            Baseline content is all this section authors.
+        -->
+        <StackPanel x:Name="LaserSection" Spacing="14" Visibility="Collapsed">
+
+            <!--
+                ── Baseline laser behaviour ──
+                Always shown now — this used to collapse behind a LaserAllowed checkbox, and there is
+                no longer a permission to gate it on. "None" in the Content picker below is the same
+                "no baseline laser" state that used to mean unchecking LaserAllowed.
+            -->
+            <Border Style="{StaticResource EngineCardStyle}">
+                <StackPanel Spacing="10">
+                    <TextBlock Text="Baseline Laser" FontSize="12" FontWeight="Medium"
+                               Foreground="{StaticResource AuroraBrush.Text}" Opacity="0.8"/>
+
+                    <!--
+                        Which laser the controls below author. The two fixtures are aimed at different
+                        surfaces from different throws, so a profile authors each one separately — this
+                        picker chooses which of the two is on screen, and switching it emits nothing.
+                        Both slots are held while this editor is open, so switching does not discard the
+                        one you are leaving.
+                    -->
+                    <StackPanel Spacing="4">
+                        <TextBlock Text="Fixture" FontSize="11"
+                                   Foreground="{StaticResource AuroraBrush.TextMuted}" Opacity="0.6"/>
+                        <ComboBox x:Name="LaserSlotPicker" HorizontalAlignment="Stretch" SelectedIndex="0"
+                                  SelectionChanged="OnLaserSlotChanged">
+                            <ComboBoxItem Content="Front laser (room centre)"/>
+                            <ComboBoxItem Content="Back laser (backdrop)"/>
+                        </ComboBox>
+                    </StackPanel>
+
+                    <StackPanel Spacing="4">
+                        <TextBlock Text="Content" FontSize="11"
+                                   Foreground="{StaticResource AuroraBrush.TextMuted}" Opacity="0.6"/>
+                        <!--
+                            The two shuffles sit below the two fixed modes because they are the same
+                            content read a different way, not different content: pick one clip, or let
+                            a pool pick for you. Order is fixed-then-shuffled rather than
+                            clips-then-shapes so that "does this profile repeat?" is answered by how
+                            far down the list you are.
+                        -->
+                        <ComboBox x:Name="LaserMode" HorizontalAlignment="Stretch"
+                                  SelectionChanged="OnLaserModeChanged">
+                            <ComboBoxItem Content="None"/>
+                            <ComboBoxItem Content="Animated clip"/>
+                            <ComboBoxItem Content="Moving geometry"/>
+                            <ComboBoxItem Content="Shuffled clips"/>
+                            <ComboBoxItem Content="Shuffled shapes"/>
+                        </ComboBox>
+                    </StackPanel>
+
+                    <!--
+                        ── Static size (CH5/CH22's 0-127 static-scale band) ──
+                        Shared by all four content modes, unlike Motion below: a clip is a short, authored
+                        piece the crowd watches, not a shape the show manipulates — there is no runtime
+                        reason to rotate or resize one, only an up-front "make it fit the curtain" size set
+                        once. Geometry still competes for this byte with its own autonomous zoom speed
+                        (Motion's "Zoom" picker, below), so this stays enabled unconditionally for the two
+                        clip modes and gated to Zoom-is-Off for the two geometry modes — see
+                        UpdateStaticZoomEnabled.
+                    -->
+                    <StackPanel x:Name="LaserStaticSizePanel" Spacing="4" Visibility="Collapsed">
+                        <TextBlock x:Name="LaserStaticZoomLabel" Text="Static Size" FontSize="11"
+                                   Foreground="{StaticResource AuroraBrush.TextMuted}" Opacity="0.6"/>
+                        <Slider x:Name="LaserStaticZoom" Minimum="0" Maximum="127" StepFrequency="1"
+                                ValueChanged="OnLaserSliderChanged"/>
+                        <TextBlock x:Name="LaserStaticZoomVal" Text="DMX 0"
+                                   FontSize="12" FontWeight="Medium"
+                                   Foreground="{StaticResource AuroraBrush.Text}" Opacity="0.75"/>
+                    </StackPanel>
+
+                    <!-- Clip mode -->
+                    <StackPanel x:Name="LaserClipPanel" Spacing="10" Visibility="Collapsed">
+                        <StackPanel Spacing="4">
+                            <TextBlock Text="Clip" FontSize="11"
+                                       Foreground="{StaticResource AuroraBrush.TextMuted}" Opacity="0.6"/>
+                            <ComboBox x:Name="LaserClipPicker" HorizontalAlignment="Stretch"
+                                      SelectionChanged="OnLaserClipChanged"/>
+                        </StackPanel>
+
+                        <Grid ColumnSpacing="8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0" Spacing="4">
+                                <TextBlock Text="Playback" FontSize="11"
+                                           Foreground="{StaticResource AuroraBrush.TextMuted}" Opacity="0.6"/>
+                                <ComboBox x:Name="LaserPlayback" HorizontalAlignment="Stretch"
+                                          SelectionChanged="OnLaserBehaviorChanged">
+                                    <ComboBoxItem Content="Loop"/>
+                                    <ComboBoxItem Content="Ping-pong"/>
+                                    <ComboBoxItem Content="Once and hold"/>
+                                </ComboBox>
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Spacing="4">
+                                <TextBlock Text="Frames / s" FontSize="11"
+                                           Foreground="{StaticResource AuroraBrush.TextMuted}" Opacity="0.6"/>
+                                <Slider x:Name="LaserFps" Minimum="1" Maximum="25" StepFrequency="1"
+                                        ValueChanged="OnLaserSliderChanged"/>
+                                <TextBlock x:Name="LaserFpsVal" Text="10"
+                                           FontSize="12" FontWeight="Medium"
+                                           Foreground="{StaticResource AuroraBrush.Text}" Opacity="0.75"/>
+                            </StackPanel>
+                        </Grid>
+
+                        <!--
+                            The one authored two-bank case: a clip drawn to stand on another clip.
+                            Both banks share the scanner, so this is layering within one beam field,
+                            not a second projection — see LaserBehavior.
+
+                            This was a checkbox. The pairing is a property of how the content was
+                            drawn, not an authoring choice, so it now happens and this reports it.
+                        -->
+                        <TextBlock x:Name="LaserCompanionNote" Text=""
+                                   FontSize="9"
+                                   Foreground="{StaticResource AuroraBrush.TextMuted}" Opacity="0.4"
+                                   TextWrapping="Wrap"/>
+                    </StackPanel>
+
+                    <!-- Geometry mode: walks the whole curated list in catalog order -->
+                    <StackPanel x:Name="LaserGeometryPanel" Spacing="10" Visibility="Collapsed">
+                        <StackPanel Spacing="4">
+                            <TextBlock Text="Shape Hold (s)" FontSize="11"
+                                       Foreground="{StaticResource AuroraBrush.TextMuted}" Opacity="0.6"/>
+                            <Slider x:Name="LaserHold" Minimum="0" Maximum="30" StepFrequency="0.5"
+                                    ValueChanged="OnLaserSliderChanged"/>
+                            <TextBlock x:Name="LaserHoldVal" Text="8.0 s"
+                                       FontSize="12" FontWeight="Medium"
+                                       Foreground="{StaticResource AuroraBrush.Text}" Opacity="0.75"/>
+                        </StackPanel>
+
+                        <!--
+                            Still no second-bank control, and the reason has narrowed rather than gone
+                            away: shapes are nameable now, but a second geometry bank fires through the
+                            same scanner as the first, so the two share one point budget. Until there is
+                            a reason to split it, one shape at a time is the honest offer.
+                        -->
+                        <TextBlock
+                            Text="One shape at a time — both banks share the scanner's point budget."
+                            FontSize="9" TextWrapping="Wrap"
+                            Foreground="{StaticResource AuroraBrush.TextMuted}" Opacity="0.4"/>
+                    </StackPanel>
+
+                    <!--
+                        ── Shuffled clips ──
+                        A pool, a rate range and a loop budget. The loop is the unit, not the second:
+                        a clip cut off mid-cycle reads as the animation having broken, so a selection
+                        always ends on a frame the clip was drawn to end on.
+                    -->
+                    <StackPanel x:Name="LaserClipShufflePanel" Spacing="10" Visibility="Collapsed">
+                        <StackPanel Spacing="4">
+                            <TextBlock Text="Pool" FontSize="11"
+                                       Foreground="{StaticResource AuroraBrush.TextMuted}" Opacity="0.6"/>
+                            <ComboBox x:Name="LaserPoolPicker" HorizontalAlignment="Stretch"
+                                      SelectionChanged="OnLaserBehaviorChanged">
+                                <ComboBoxItem Content="Animations only"/>
+                                <ComboBoxItem Content="Everything, stills included"/>
+                            </ComboBox>
+                        </StackPanel>
+
+                        <Grid ColumnSpacing="8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0" Spacing="4">
+                                <TextBlock Text="Min loops" FontSize="11"
+                                           Foreground="{StaticResource AuroraBrush.TextMuted}" Opacity="0.6"/>
+                                <Slider x:Name="LaserMinLoops" Minimum="1" Maximum="12" StepFrequency="1"
+                                        ValueChanged="OnLaserLoopsChanged"/>
+                                <TextBlock x:Name="LaserMinLoopsVal" Text="2"
+                                           FontSize="12" FontWeight="Medium"
+                                           Foreground="{StaticResource AuroraBrush.Text}" Opacity="0.75"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Spacing="4">
+                                <TextBlock Text="Max loops" FontSize="11"
+                                           Foreground="{StaticResource AuroraBrush.TextMuted}" Opacity="0.6"/>
+                                <Slider x:Name="LaserMaxLoops" Minimum="1" Maximum="12" StepFrequency="1"
+                                        ValueChanged="OnLaserLoopsChanged"/>
+                                <TextBlock x:Name="LaserMaxLoopsVal" Text="4"
+                                           FontSize="12" FontWeight="Medium"
+                                           Foreground="{StaticResource AuroraBrush.Text}" Opacity="0.75"/>
+                            </StackPanel>
+                        </Grid>
+
+                        <Grid ColumnSpacing="8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0" Spacing="4">
+                                <TextBlock Text="Min frames / s" FontSize="11"
+                                           Foreground="{StaticResource AuroraBrush.TextMuted}" Opacity="0.6"/>
+                                <Slider x:Name="LaserMinFps" Minimum="1" Maximum="25" StepFrequency="1"
+                                        ValueChanged="OnLaserFpsRangeChanged"/>
+                                <TextBlock x:Name="LaserMinFpsVal" Text="8"
+                                           FontSize="12" FontWeight="Medium"
+                                           Foreground="{StaticResource AuroraBrush.Text}" Opacity="0.75"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Spacing="4">
+                                <TextBlock Text="Max frames / s" FontSize="11"
+                                           Foreground="{StaticResource AuroraBrush.TextMuted}" Opacity="0.6"/>
+                                <Slider x:Name="LaserMaxFps" Minimum="1" Maximum="25" StepFrequency="1"
+                                        ValueChanged="OnLaserFpsRangeChanged"/>
+                                <TextBlock x:Name="LaserMaxFpsVal" Text="12"
+                                           FontSize="12" FontWeight="Medium"
+                                           Foreground="{StaticResource AuroraBrush.Text}" Opacity="0.75"/>
+                            </StackPanel>
+                        </Grid>
+
+                        <!--
+                            Playback style is absent on purpose: a shuffle takes each clip's own
+                            authored style, which is what makes a mixed pool safe. Ping-ponging the
+                            dolphin would be a different clip, not a variation on it.
+                        -->
+                        <TextBlock x:Name="LaserClipPoolNote" Text=""
+                                   FontSize="9" TextWrapping="Wrap"
+                                   Foreground="{StaticResource AuroraBrush.TextMuted}" Opacity="0.4"/>
+                    </StackPanel>
+
+                    <!--
+                        ── Shuffled shapes ──
+                        The pool is authored by name rather than derived, because no property of a
+                        geometry pattern says whether it suits a given room: for the curated shapes the
+                        picking *is* the artistic choice. Ticking exactly one is also how a profile
+                        pins one specific shape.
+                    -->
+                    <StackPanel x:Name="LaserGeometryShufflePanel" Spacing="10" Visibility="Collapsed">
+                        <StackPanel Spacing="4">
+                            <TextBlock Text="Shapes" FontSize="11"
+                                       Foreground="{StaticResource AuroraBrush.TextMuted}" Opacity="0.6"/>
+                            <Border Padding="8" CornerRadius="4"
+                                    Background="{StaticResource AuroraBrush.Surface}"
+                                    BorderBrush="{StaticResource AuroraBrush.Border}" BorderThickness="1">
+                                <ScrollViewer MaxHeight="190" VerticalScrollBarVisibility="Auto"
+                                              HorizontalScrollBarVisibility="Disabled">
+                                    <!-- Filled from the catalog in selector order: see PopulateShapePool. -->
+                                    <StackPanel x:Name="LaserShapePool" Spacing="2"/>
+                                </ScrollViewer>
+                            </Border>
+                            <TextBlock x:Name="LaserShapePoolNote" Text=""
+                                       FontSize="9" TextWrapping="Wrap"
+                                       Foreground="{StaticResource AuroraBrush.TextMuted}" Opacity="0.4"/>
+                        </StackPanel>
+
+                        <Grid ColumnSpacing="8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0" Spacing="4">
+                                <TextBlock Text="Min hold (s)" FontSize="11"
+                                           Foreground="{StaticResource AuroraBrush.TextMuted}" Opacity="0.6"/>
+                                <Slider x:Name="LaserMinHold" Minimum="1" Maximum="60" StepFrequency="0.5"
+                                        ValueChanged="OnLaserHoldRangeChanged"/>
+                                <TextBlock x:Name="LaserMinHoldVal" Text="6.0 s"
+                                           FontSize="12" FontWeight="Medium"
+                                           Foreground="{StaticResource AuroraBrush.Text}" Opacity="0.75"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Spacing="4">
+                                <TextBlock Text="Max hold (s)" FontSize="11"
+                                           Foreground="{StaticResource AuroraBrush.TextMuted}" Opacity="0.6"/>
+                                <Slider x:Name="LaserMaxHold" Minimum="1" Maximum="60" StepFrequency="0.5"
+                                        ValueChanged="OnLaserHoldRangeChanged"/>
+                                <TextBlock x:Name="LaserMaxHoldVal" Text="12.0 s"
+                                           FontSize="12" FontWeight="Medium"
+                                           Foreground="{StaticResource AuroraBrush.Text}" Opacity="0.75"/>
+                            </StackPanel>
+                        </Grid>
+                    </StackPanel>
+
+                    <!--
+                        ── Motion ──
+                        Shared by both geometry modes, and authored in both: a shuffle that also
+                        randomised how the shape moves would read as a malfunction rather than as
+                        variety, so these three stay the author's decision either way.
+                    -->
+                    <StackPanel x:Name="LaserMotionPanel" Visibility="Collapsed">
+                        <Grid ColumnSpacing="8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0" Spacing="4">
+                                <TextBlock Text="Rotation" FontSize="11"
+                                           Foreground="{StaticResource AuroraBrush.TextMuted}" Opacity="0.6"/>
+                                <ComboBox x:Name="LaserRotation" HorizontalAlignment="Stretch"
+                                          SelectionChanged="OnLaserBehaviorChanged">
+                                    <ComboBoxItem Content="Off"/>
+                                    <ComboBoxItem Content="Slow"/>
+                                    <ComboBoxItem Content="Medium"/>
+                                    <ComboBoxItem Content="Fast"/>
+                                </ComboBox>
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Spacing="4">
+                                <TextBlock Text="Zoom" FontSize="11"
+                                           Foreground="{StaticResource AuroraBrush.TextMuted}" Opacity="0.6"/>
+                                <ComboBox x:Name="LaserZoom" HorizontalAlignment="Stretch"
+                                          SelectionChanged="OnLaserZoomChanged">
+                                    <ComboBoxItem Content="Off"/>
+                                    <ComboBoxItem Content="Slow"/>
+                                    <ComboBoxItem Content="Medium"/>
+                                    <ComboBoxItem Content="Fast"/>
+                                </ComboBox>
+                            </StackPanel>
+                            <StackPanel Grid.Column="2" Spacing="4">
+                                <TextBlock Text="Drift" FontSize="11"
+                                           Foreground="{StaticResource AuroraBrush.TextMuted}" Opacity="0.6"/>
+                                <ComboBox x:Name="LaserDrift" HorizontalAlignment="Stretch"
+                                          SelectionChanged="OnLaserBehaviorChanged">
+                                    <ComboBoxItem Content="Off"/>
+                                    <ComboBoxItem Content="Slow"/>
+                                    <ComboBoxItem Content="Medium"/>
+                                    <ComboBoxItem Content="Fast"/>
+                                </ComboBox>
+                            </StackPanel>
+                        </Grid>
+                    </StackPanel>
+
+                    <!-- The two fixed modes: one colour, held for as long as the content is up. -->
+                    <StackPanel x:Name="LaserColorPanel" Spacing="4" Visibility="Collapsed">
+                        <TextBlock Text="Color" FontSize="11"
+                                   Foreground="{StaticResource AuroraBrush.TextMuted}" Opacity="0.6"/>
+                        <!-- Items come from LaserColorTreatment: a laser has no colours beyond them. -->
+                        <ComboBox x:Name="LaserColor" HorizontalAlignment="Stretch"
+                                  SelectionChanged="OnLaserBehaviorChanged"/>
+                    </StackPanel>
+
+                    <!--
+                        ── Colour pool ──
+                        Both shuffle modes, which re-roll colour with the content rather than on a clock
+                        of its own: the operator asked for one selection, so a new clip arrives already
+                        in its new colour instead of changing hue halfway through.
+                    -->
+                    <StackPanel x:Name="LaserColorPoolPanel" Spacing="4" Visibility="Collapsed">
+                        <TextBlock Text="Colors" FontSize="11"
+                                   Foreground="{StaticResource AuroraBrush.TextMuted}" Opacity="0.6"/>
+                        <Border Padding="8" CornerRadius="4"
+                                Background="{StaticResource AuroraBrush.Surface}"
+                                BorderBrush="{StaticResource AuroraBrush.Border}" BorderThickness="1">
+                            <!-- Filled from LaserColorTreatment: see PopulateColorPool. -->
+                            <StackPanel x:Name="LaserColorPool" Spacing="2"/>
+                        </Border>
+                        <TextBlock x:Name="LaserColorPoolNote" Text=""
+                                   FontSize="9" TextWrapping="Wrap"
+                                   Foreground="{StaticResource AuroraBrush.TextMuted}" Opacity="0.4"/>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+        </StackPanel>
+
+        <!--
+            ── Fog / Haze ──
+            AtmosphereProfile's own catalog (Off/Minimal/Medium/High) — the Profile dropdown above
+            lists it directly with nothing prepended, since Off is already a real, named entry
+            (unlike UV's synthesised "No Effects"). Operator ruling 2026-09-27: Pump/Fan sliders are
+            DMX-byte-native (0-255), matching the Z-350 manual's own DMX Channel Function table 1:1
+            — a deliberate, scoped exception to Specs.Reference/05-Rig.md's "never as raw channel bytes",
+            explained where it is made in EffectsEngineControl.xaml.cs (FractionToPumpByte and
+            friends). AtmosphereProfile.Pump/Fan and everything downstream of it still only ever see
+            the semantic [0..1] fraction — the byte exists only at this one widget boundary.
+        -->
+        <StackPanel x:Name="HazeSection" Spacing="14" Visibility="Collapsed">
+
+            <Border Style="{StaticResource EngineCardStyle}">
+                <StackPanel Spacing="10">
+                    <TextBlock Text="Pump / Fan (DMX)" FontSize="12" FontWeight="Medium"
+                               Foreground="{StaticResource AuroraBrush.Text}" Opacity="0.8"/>
+
+                    <!--
+                        0-4 is a hardware deadband on both channels (manual §9.2): pump 0-4 means
+                        Faze Off, a real off. Fan below has the same deadband but a different
+                        meaning for it — see its own comment.
+                    -->
+                    <TextBlock Text="Pump" FontSize="11"
+                               Foreground="{StaticResource AuroraBrush.TextMuted}" Opacity="0.6"/>
+                    <Slider x:Name="HazePump" Minimum="0" Maximum="255" StepFrequency="1"
+                            ValueChanged="OnHazeSliderChanged"/>
+                    <TextBlock x:Name="HazePumpVal" Text="DMX 0"
+                               FontSize="12" FontWeight="Medium"
+                               Foreground="{StaticResource AuroraBrush.Text}" Opacity="0.75"/>
+
+                    <!--
+                        Fan's 0-4 deadband means "Fan 20%", not off — the Z-350's fan cannot stop
+                        (AtmosphereProfile.FanFloor, Specs.Reference/07-Profiles.md). Byte 0 is still the
+                        correct left end of this slider; it is not the same claim the old
+                        percentage-based Minimum="20" existed to prevent, since 0 here is a real,
+                        literal DMX value from the manual's own table, not a fabricated "0%".
+                    -->
+                    <TextBlock Text="Fan" FontSize="11"
+                               Foreground="{StaticResource AuroraBrush.TextMuted}" Opacity="0.6"/>
+                    <Slider x:Name="HazeFan" Minimum="0" Maximum="255" StepFrequency="1"
+                            ValueChanged="OnHazeSliderChanged"/>
+                    <TextBlock x:Name="HazeFanVal" Text="DMX 0"
+                               FontSize="12" FontWeight="Medium"
+                               Foreground="{StaticResource AuroraBrush.Text}" Opacity="0.75"/>
+                </StackPanel>
+            </Border>
+
+            <!--
+                ── Preview ──
+                Not a session override — AtmosphereProfile is never part of ProfileOverrides. Turning
+                on pushes the current draft live via PreviewAtmosphereProfile (which may not match
+                any catalog entry); turning off goes through the ordinary catalog-restricted
+                SetAtmosphereProfile(OffId). Unlike UV's preview, dragging Pump/Fan while this is on
+                updates the room immediately (OnHazeSliderChanged) — the whole point of a tuning
+                surface is watching the room while dragging, not toggling off and on to see an edit.
+            -->
+            <Border Style="{StaticResource EngineCardStyle}">
+                <Grid ColumnSpacing="10">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Grid.Column="0" Spacing="2">
+                        <TextBlock Text="Preview" FontSize="12" FontWeight="Medium"
+                                   Foreground="{StaticResource AuroraBrush.Text}" Opacity="0.8"/>
+                        <TextBlock Text="toggles the real haze level — same one Live uses"
+                                   FontSize="9"
+                                   Foreground="{StaticResource AuroraBrush.TextMuted}" Opacity="0.4"
+                                   TextWrapping="Wrap"/>
+                    </StackPanel>
+                    <!-- Same track+thumb toggle as UV's preview above — not independently styled. -->
+                    <Button x:Name="HazePreviewButton" Grid.Column="1" Width="44" Height="22"
+                            Style="{StaticResource FixtureChipLockedStyle}"
+                            Background="Transparent" BorderThickness="0" Padding="0"
+                            Click="OnHazePreviewClick">
+                        <Grid Width="44" Height="22">
+                            <Border x:Name="HazePreviewTrack" Width="44" Height="22" CornerRadius="11" BorderThickness="1"/>
+                            <Ellipse x:Name="HazePreviewThumb" Width="16" Height="16" Margin="3"
+                                     VerticalAlignment="Center" HorizontalAlignment="Left"
+                                     Fill="#FFE6EAF0">
+                                <Ellipse.RenderTransform>
+                                    <TranslateTransform/>
+                                </Ellipse.RenderTransform>
+                            </Ellipse>
+                        </Grid>
+                    </Button>
+                </Grid>
+            </Border>
+
+        </StackPanel>
+
+    </StackPanel>
+</UserControl>

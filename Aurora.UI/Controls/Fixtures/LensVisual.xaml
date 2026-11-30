@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<UserControl
+    x:Class="Aurora.UI.Controls.Fixtures.LensVisual"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <Grid x:Name="RootContainer">
+
+        <!-- OuterGlow: broad atmospheric spill — strictly brightness-driven, 0 when off -->
+        <Ellipse x:Name="OuterGlow" Opacity="0.0" IsHitTestVisible="False">
+            <Ellipse.Fill>
+                <RadialGradientBrush>
+                    <GradientStop x:Name="OuterGlowCenterStop" Offset="0.0"/>
+                    <GradientStop x:Name="OuterGlowMidStop"    Offset="0.50"/>
+                    <GradientStop x:Name="OuterGlowOuterStop"  Offset="0.78"/>
+                    <GradientStop Color="Transparent"          Offset="1.0"/>
+                </RadialGradientBrush>
+            </Ellipse.Fill>
+        </Ellipse>
+
+        <!-- CenterGlow: tight bloom near lens — strictly brightness-driven, 0 when off -->
+        <Ellipse x:Name="CenterGlow" Opacity="0.0" IsHitTestVisible="False">
+            <Ellipse.Fill>
+                <RadialGradientBrush>
+                    <GradientStop x:Name="CenterGlowCenterStop" Offset="0.0"/>
+                    <GradientStop x:Name="CenterGlowMidStop"    Offset="0.55"/>
+                    <GradientStop x:Name="CenterGlowEdgeStop"   Offset="0.92"/>
+                </RadialGradientBrush>
+            </Ellipse.Fill>
+        </Ellipse>
+
+        <!-- CenterLens: color fill — brush rebuilt in code each tick, opacity 0 when off -->
+        <Ellipse x:Name="CenterLens" Opacity="0.0" IsHitTestVisible="False"/>
+
+        <!-- CenterHotspot: brightest optical core — strictly brightness-driven, 0 when off -->
+        <Ellipse x:Name="CenterHotspot" Opacity="0.0" IsHitTestVisible="False">
+            <Ellipse.Fill>
+                <RadialGradientBrush>
+                    <GradientStop x:Name="HotspotCenterStop" Offset="0.0"/>
+                    <GradientStop x:Name="HotspotMidStop"    Offset="0.55"/>
+                    <GradientStop x:Name="HotspotEdgeStop"   Offset="0.92"/>
+                </RadialGradientBrush>
+            </Ellipse.Fill>
+        </Ellipse>
+
+    </Grid>
+</UserControl>

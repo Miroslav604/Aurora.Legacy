@@ -1,0 +1,200 @@
+<?xml version="1.0" encoding="utf-8"?>
+<UserControl
+    x:Class="Aurora.UI.Controls.Show.StageEngineControl"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:common="using:Aurora.UI.Controls.Common"
+    xmlns:rig="using:Aurora.UI.Controls.Rig">
+
+    <StackPanel Spacing="12" Padding="14">
+
+        <!-- ── Profile picker ── -->
+        <common:ProfileHeader x:Name="ProfileHeaderControl"/>
+
+        <!-- ── Fixture selection — reuses the Rig page's own chip control and visual language ── -->
+        <Border x:Name="CardRoster" Style="{StaticResource EngineCardStyle}" Padding="0">
+            <StackPanel Spacing="0">
+                <rig:FixtureRoster x:Name="Roster"/>
+                <TextBlock Text="● enabled in this profile — click to select, Ctrl+click to add/promote"
+                           FontSize="9" Padding="12,0,12,8"
+                           Foreground="{StaticResource AuroraBrush.TextMuted}" Opacity="0.4"/>
+            </StackPanel>
+        </Border>
+
+        <!-- ── Per-fixture editor — reflects the primary selection; edits apply to every selected fixture ── -->
+        <Border x:Name="CardEditor" Style="{StaticResource EngineCardStyle}">
+            <StackPanel x:Name="EditorPanel" Spacing="10">
+
+                <Grid>
+                    <TextBlock x:Name="SelectionLabel" Text="No fixture selected" FontSize="12" FontWeight="Medium"
+                               Foreground="{StaticResource AuroraBrush.Text}" Opacity="0.8"
+                               VerticalAlignment="Center"/>
+                    <CheckBox x:Name="FixtureEnabled" Content="Enabled" IsThreeState="False"
+                              HorizontalAlignment="Right" VerticalAlignment="Center"
+                              Checked="OnEnabledChanged" Unchecked="OnEnabledChanged" Indeterminate="OnEnabledChanged"/>
+                </Grid>
+
+                <StackPanel x:Name="FixtureDetailPanel" Spacing="10">
+
+                    <TextBlock Text="INTENSITY ENVELOPE" FontSize="9" FontWeight="SemiBold"
+                               Foreground="{StaticResource AuroraBrush.TextMuted}" Opacity="0.4" CharacterSpacing="150"/>
+                    <Grid ColumnSpacing="6">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0" Spacing="3">
+                            <TextBlock Text="Min" FontSize="10" Foreground="{StaticResource AuroraBrush.TextMuted}" Opacity="0.6"/>
+                            <Slider x:Name="MinSlider" Minimum="0" Maximum="100" StepFrequency="1" ValueChanged="OnMinChanged"/>
+                            <TextBlock x:Name="MinVal" Text="0%" FontSize="11" Foreground="{StaticResource AuroraBrush.Text}" Opacity="0.75"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Spacing="3">
+                            <TextBlock Text="Max" FontSize="10" Foreground="{StaticResource AuroraBrush.TextMuted}" Opacity="0.6"/>
+                            <Slider x:Name="MaxSlider" Minimum="0" Maximum="100" StepFrequency="1" ValueChanged="OnMaxChanged"/>
+                            <TextBlock x:Name="MaxVal" Text="0%" FontSize="11" Foreground="{StaticResource AuroraBrush.Text}" Opacity="0.75"/>
+                        </StackPanel>
+                    </Grid>
+                    <TextBlock Text="The operating range this fixture's per-look level is sampled or held within."
+                               FontSize="9" Foreground="{StaticResource AuroraBrush.TextMuted}" Opacity="0.4" TextWrapping="Wrap"/>
+
+                    <TextBlock Text="BASELINE" FontSize="9" FontWeight="SemiBold"
+                               Foreground="{StaticResource AuroraBrush.TextMuted}" Opacity="0.4" CharacterSpacing="150"/>
+                    <Grid ColumnSpacing="6">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <ComboBox x:Name="BehaviorPicker" Grid.Column="0" Width="110" PlaceholderText="(mixed)" SelectionChanged="OnBehaviorChanged">
+                            <ComboBoxItem Content="Fixed" Tag="Fixed"/>
+                            <ComboBoxItem Content="Random" Tag="Random"/>
+                        </ComboBox>
+                        <StackPanel Grid.Column="1" Spacing="3">
+                            <Slider x:Name="BaselineSlider" Minimum="0" Maximum="100" StepFrequency="1" ValueChanged="OnBaselineChanged"/>
+                            <TextBlock x:Name="BaselineVal" Text="midpoint" FontSize="11" Foreground="{StaticResource AuroraBrush.Text}" Opacity="0.75"/>
+                        </StackPanel>
+                    </Grid>
+                    <TextBlock Text="Fixed holds Baseline every look (defaults to the Min–Max midpoint). Random re-samples within Min–Max each look."
+                               FontSize="9" Foreground="{StaticResource AuroraBrush.TextMuted}" Opacity="0.4" TextWrapping="Wrap"/>
+
+                    <TextBlock Text="CEILING" FontSize="9" FontWeight="SemiBold"
+                               Foreground="{StaticResource AuroraBrush.TextMuted}" Opacity="0.4" CharacterSpacing="150"/>
+                    <StackPanel Spacing="3">
+                        <Slider x:Name="CeilingSlider" Minimum="0" Maximum="100" StepFrequency="1" ValueChanged="OnCeilingChanged"/>
+                        <TextBlock x:Name="CeilingVal" Text="100%" FontSize="11" Foreground="{StaticResource AuroraBrush.Text}" Opacity="0.75"/>
+                    </StackPanel>
+                    <TextBlock Text="A hard cap applied after sampling — independent of Min/Max/Baseline above, and never raises the sampled level, only clamps it down."
+                               FontSize="9" Foreground="{StaticResource AuroraBrush.TextMuted}" Opacity="0.4" TextWrapping="Wrap"/>
+
+                    <TextBlock Text="COORDINATION" FontSize="9" FontWeight="SemiBold"
+                               Foreground="{StaticResource AuroraBrush.TextMuted}" Opacity="0.4" CharacterSpacing="150"/>
+                    <Grid ColumnSpacing="6">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <ComboBox x:Name="CoordinationPicker" Grid.Column="0" HorizontalAlignment="Stretch" PlaceholderText="(mixed)" SelectionChanged="OnCoordinationChanged">
+                            <ComboBoxItem Content="Independent"  Tag="Independent"/>
+                            <ComboBoxItem Content="Synchronized" Tag="Synchronized"/>
+                            <ComboBoxItem Content="Opposing"     Tag="Opposing"/>
+                        </ComboBox>
+                        <ComboBox x:Name="CoordinatesWithPicker" Grid.Column="1" HorizontalAlignment="Stretch"
+                                  PlaceholderText="(mixed)" Visibility="Collapsed" SelectionChanged="OnCoordinatesWithChanged"/>
+                    </Grid>
+
+                    <TextBlock Text="COLOR-ROLE WEIGHTS" FontSize="9" FontWeight="SemiBold"
+                               Foreground="{StaticResource AuroraBrush.TextMuted}" Opacity="0.4" CharacterSpacing="150"/>
+                    <Grid ColumnSpacing="6">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0" Spacing="2">
+                            <TextBlock FontSize="10" Foreground="{StaticResource AuroraBrush.TextMuted}">
+                                <Run Text="Primary"/><Run Text=" · "/><Run x:Name="ColorPrimaryVal" Text="100%"/>
+                            </TextBlock>
+                            <Slider x:Name="ColorPrimary" Minimum="0" Maximum="100" StepFrequency="1" ValueChanged="OnColorPrimaryChanged"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Spacing="2">
+                            <TextBlock FontSize="10" Foreground="{StaticResource AuroraBrush.TextMuted}">
+                                <Run Text="Secondary"/><Run Text=" · "/><Run x:Name="ColorSecondaryVal" Text="0%"/>
+                            </TextBlock>
+                            <Slider x:Name="ColorSecondary" Minimum="0" Maximum="100" StepFrequency="1" ValueChanged="OnColorSecondaryChanged"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="2" Spacing="2">
+                            <TextBlock FontSize="10" Foreground="{StaticResource AuroraBrush.TextMuted}">
+                                <Run Text="Accent"/><Run Text=" · "/><Run x:Name="ColorAccentVal" Text="0%"/>
+                            </TextBlock>
+                            <Slider x:Name="ColorAccent" Minimum="0" Maximum="100" StepFrequency="1" ValueChanged="OnColorAccentChanged"/>
+                        </StackPanel>
+                    </Grid>
+                    <TextBlock Text="Relative weights — one role is rolled per look, so these matter proportionally to each other, not as absolute levels."
+                               FontSize="9" Foreground="{StaticResource AuroraBrush.TextMuted}" Opacity="0.4" TextWrapping="Wrap"/>
+
+                    <!-- ── Spider-only: per-lens role assignment ── -->
+                    <StackPanel x:Name="LensRolesSection" Spacing="10" Visibility="Collapsed">
+                        <TextBlock Text="SPIDER LENS ROLES" FontSize="9" FontWeight="SemiBold"
+                                   Foreground="{StaticResource AuroraBrush.TextMuted}" Opacity="0.4" CharacterSpacing="150"/>
+                        <CheckBox x:Name="LensRolesEnabled" Content="Assign per-lens roles (overrides color-role weights above)" IsThreeState="False"
+                                  Checked="OnLensRolesToggled" Unchecked="OnLensRolesToggled" Indeterminate="OnLensRolesToggled"/>
+                        <Grid ColumnSpacing="6">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0" Spacing="3">
+                                <TextBlock Text="Arm A (lenses 1-4)" FontSize="10" Foreground="{StaticResource AuroraBrush.TextMuted}" Opacity="0.6"/>
+                                <ComboBox x:Name="LensArmAPicker" HorizontalAlignment="Stretch" PlaceholderText="(mixed)" SelectionChanged="OnLensRoleChanged">
+                                    <ComboBoxItem Content="Primary"   Tag="Primary"/>
+                                    <ComboBoxItem Content="Secondary" Tag="Secondary"/>
+                                    <ComboBoxItem Content="Accent"    Tag="Accent"/>
+                                </ComboBox>
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Spacing="3">
+                                <TextBlock Text="Arm B (lenses 5-8)" FontSize="10" Foreground="{StaticResource AuroraBrush.TextMuted}" Opacity="0.6"/>
+                                <ComboBox x:Name="LensArmBPicker" HorizontalAlignment="Stretch" PlaceholderText="(mixed)" SelectionChanged="OnLensRoleChanged">
+                                    <ComboBoxItem Content="Primary"   Tag="Primary"/>
+                                    <ComboBoxItem Content="Secondary" Tag="Secondary"/>
+                                    <ComboBoxItem Content="Accent"    Tag="Accent"/>
+                                </ComboBox>
+                            </StackPanel>
+                        </Grid>
+                    </StackPanel>
+
+                </StackPanel>
+            </StackPanel>
+        </Border>
+
+
+        <!-- ── Room brightness budget — a room-level limit across all fixtures, not a per-fixture dimmer ── -->
+        <Border x:Name="CardBudget" Style="{StaticResource EngineCardStyle}">
+            <StackPanel Spacing="10">
+                <Grid>
+                    <TextBlock Text="Room Brightness Limit" FontSize="12" FontWeight="Medium"
+                               Foreground="{StaticResource AuroraBrush.Text}" Opacity="0.8"
+                               VerticalAlignment="Center"/>
+                    <CheckBox x:Name="BudgetEnabled" Content="Enabled"
+                              HorizontalAlignment="Right" VerticalAlignment="Center"
+                              Checked="OnBudgetEnabledChanged" Unchecked="OnBudgetEnabledChanged"/>
+                </Grid>
+
+                <StackPanel x:Name="BudgetSection" Spacing="8" Visibility="Collapsed">
+                    <TextBlock FontSize="9" TextWrapping="Wrap"
+                               Foreground="{StaticResource AuroraBrush.TextMuted}" Opacity="0.4"
+                               Text="A limit on the whole room, not a dimmer on any one fixture. When the estimated combined output passes it, every lit fixture is turned down together; nothing is ever raised, so fewer lit fixtures do not make the rest brighter. The estimate weighs each fixture's colours, dimmer and lit lenses — it is not a sum of dimmer percentages."/>
+                    <TextBlock FontSize="9" TextWrapping="Wrap" FontWeight="SemiBold"
+                               Foreground="{StaticResource AuroraBrush.TextMuted}" Opacity="0.6"
+                               Text="Provisional: the weights have not been measured against the room, so this limit is not calibrated."/>
+                    <TextBlock FontSize="9" TextWrapping="Wrap"
+                               Foreground="{StaticResource AuroraBrush.TextMuted}" Opacity="0.4"
+                               Text="Not counted, never turned down: a manual white strobe burst and UV lighting a wash the show left dark (the operator's light, not the show's), plus lasers and haze. Everything the show lights, including a strobe or UV on a lit wash, is."/>
+
+                    <StackPanel x:Name="BudgetHost" Spacing="6"/>
+
+                    <TextBlock x:Name="BudgetReadout" FontSize="11" FontWeight="Medium"
+                               Foreground="{StaticResource AuroraBrush.Text}" Opacity="0.75" TextWrapping="Wrap"/>
+                </StackPanel>
+            </StackPanel>
+        </Border>
+    </StackPanel>
+</UserControl>
