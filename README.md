@@ -13,4 +13,4 @@ Read-only snapshot of Aurora as it was at the architecture reset: the Aurora rep
 - `Aurora.Audio.Bench.Historical` in the `Aurora` repository compiles `Aurora.Audio` from here by file link.
 - The generation before this one is `Aurora.OldLegacy` (code from Feb to May 2026).
 
-Expected layout: clone `Aurora`, `Aurora.Legacy` and `Aurora.OldLegacy` side by side.
+Required layout: clone `Aurora.Legacy` next to `Aurora` (the build and one UI test in `Aurora` depend on it). `Aurora.OldLegacy` is optional; nothing depends on it.
